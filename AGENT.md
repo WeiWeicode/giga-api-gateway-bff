@@ -3,7 +3,7 @@
 > 本文件是 AI 程式助手（如 Claude、Gemini）在本專案中的行為準則。
 > 所有 AI 協作開發必須遵守以下規範。
 > 本專案與 GigaItApp、giga-Portal、RustIt(Endpoint Server + Agent)等專案**放在同一層目錄、互相依賴**,跨專案的規則見 **§10 多專案工作區**;其他專案的 AGENT.md 也以 §10 為準。
-> **AI 分工**:Claude 與 Gemini 都可規劃與寫程式,由需求方指定互相審查,敏感變更合併前須有另一方審查紀錄 — 見 **§10.8**。找程式碼先用 CodeGraph,找不到再看專案地圖 — 見 **§10.7.0**。
+> **AI 分工**:Claude 與 Gemini 都可規劃與寫程式,由需求方指定互相審查,敏感變更合併前須有另一方審查紀錄 — 見 **§10.8**。找程式碼先用 graphify 知識圖,找不到再看專案地圖 — 見 **§10.7.0**。
 > **Git 分支與推送**:開發一律在 `feature/*` 等工作分支,`develop`(測試區)/ `main`(正式區)只透過 GitLab Merge Request 由 Maintainer 合併;AI 不得推送 `develop` / `main`、不得 force push — 見 **§10.10**。
 > **Claude 子代理**:Claude 開工前確認 `~/.claude/agents/` 有 explore、code-reviewer、security-auditor、debugger、test-runner、refactor-assistant;缺少時先詢問使用者是否建立 — 見 **§10.9**。
 
@@ -291,13 +291,15 @@ GigaNexus 由多個獨立 repo 組成(Gateway、員工入口網、IT 管理系�
 
 範本:Node.js 後端複製 `samples/node-backend/`(含 AGENT.md);**複製後 AI 必須先請工程師命名專案**(repo 資料夾名稱,寫入 `package.json` 的 `gateway.project`,SDK 自動註冊時帶入 `x-gateway.project`;樣本 AGENT.md §0),不可沿用樣本值或自行取名。SDK 以 `npm pack` 產生 tgz 放進自己 repo 的 `vendor/`,相依寫成 `file:vendor/giganexus-backend-sdk-<版本>.tgz`(Docker 建置不需要兄弟專案;公司 Package Registry 上線後改為一般套件);Go Endpoint Server / Agent 依 `docs/ENDPOINT-AGENT-GUIDE.md` 與 BACKEND-GUIDE 撰寫;前端依 FRONTEND-GUIDE。
 
-### 10.7 CodeGraph、專案地圖與核心設計原則(所有專案共用)
+### 10.7 graphify、專案地圖與核心設計原則(所有專案共用)
 
-#### 10.7.0 找程式碼的順序(CodeGraph 優先)
+#### 10.7.0 找程式碼的順序(graphify 優先)
 
-- repo 根目錄有 `.codegraph/`(CodeGraph 索引)時,找檔案、符號、呼叫關係與修改的影響範圍**先用 CodeGraph**:Claude Code 用 MCP 工具 `codegraph_explore`;其他 AI 或人在 repo 根目錄執行 `codegraph explore "<符號名稱或問題>"`。
-- CodeGraph 找不到(剛新增尚未索引的檔案、設定檔與文件不在索引內),或要看目錄職責與「要改 X → 看哪裡」時,再看 `docs/PROJECT-MAP.md`。
-- 沒有 `.codegraph/` 時直接看專案地圖;是否建立索引由使用者決定。`.codegraph/` 是本機索引,不進版控(列在 `.gitignore`)。
+- repo 根目錄有 `graphify-out/graph.json`(graphify 知識圖)時,找檔案、符號、呼叫關係,以及文件與程式的對應,**先查圖**:Claude Code 用 `/graphify query "<問題>"`,或先看 `graphify-out/GRAPH_REPORT.md`;其他人可用瀏覽器開 `graphify-out/graph.html`。
+- 圖裡找不到(新增的檔案還沒重建、文件變更還沒 `--update`),或要看目錄職責與「要改 X → 看哪裡」時,再看 `docs/PROJECT-MAP.md`。
+- 沒有 `graphify-out/` 時直接看專案地圖;是否建圖由使用者決定(程式碼用語法解析不花 token,文件由 AI 閱讀會花 token)。`graphify-out/` 是本機產出,不進版控(列在 `.gitignore`)。
+- CodeGraph 已於 2026-12-02 停用;`.codegraph/` 是舊索引,可直接刪除。
+- 自動更新:`graphify hook install` 在本機 `.git/hooks/` 安裝 hook,commit / 切換分支後在背景**只重建程式碼部分**;文件變更要手動執行 `/graphify --update`。安裝時若 `.gitattributes` 多出 `graphify-out/graph.json merge=graphify`,刪掉那一行再提交(`graph.json` 不進版控,這行沒有作用)。
 
 #### 10.7.1 專案地圖(`docs/PROJECT-MAP.md`)
 
