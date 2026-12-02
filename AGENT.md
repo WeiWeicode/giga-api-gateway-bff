@@ -149,8 +149,8 @@
 | 後端規範 | `docs/BACKEND-GUIDE.md` | 下游 port、內部 Token、OpenAPI 上架 |
 | 端點 Agent 通道 | `docs/ENDPOINT-AGENT-GUIDE.md` | RustIt 的 Endpoint Server(Node.js)、Rust Agent、Watchdog:`:9443` HTTPS / WebSocket 通道、裝置憑證、本機具名管道 |
 | 部署 | `docs/DEPLOYMENT.md` | CI/CD、各元件部署與回滾、機密 |
-| 公司環境清單 | `docs/COMPANY-ENV-PLAN.md` | 部署到測試區 / 正式區需調整的檔案與前置工作 |
-| 既有專案參考 | `docs/REFERENCES.md` | GeneralBackend、舊單一入口 |
+| 公司環境清單 | `docs/archive/COMPANY-ENV-PLAN.md` | 部署到測試區 / 正式區需調整的檔案與前置工作 |
+| 既有專案參考 | `docs/archive/REFERENCES.md` | GeneralBackend、舊單一入口 |
 | 下游後端樣本 | `samples/node-backend/AGENT.md` | Node.js 後端樣本與 SDK(`sdk/node`)的 AI 協作準則:新增 API 前先查既有路由、GW_ENV、自動註冊 |
 | 驗收場景 | `docs/Gherkin/*.feature` | 各功能的驗收行為（標籤對應 IMPL-PLAN 工作項目） |
 | Claude 子代理範本 | `docs/claude-agents/*.md` | 複製到 `~/.claude/agents/` 使用(§10.9) |
@@ -300,6 +300,7 @@ GigaNexus 由多個獨立 repo 組成(Gateway、員工入口網、IT 管理系�
 - 沒有 `graphify-out/` 時直接看專案地圖;是否建圖由使用者決定(程式碼用語法解析不花 token,文件由 AI 閱讀會花 token)。`graphify-out/` 是本機產出,不進版控(列在 `.gitignore`)。
 - CodeGraph 已於 2026-12-02 停用;`.codegraph/` 是舊索引,可直接刪除。
 - 自動更新:`graphify hook install` 在本機 `.git/hooks/` 安裝 hook,commit / 切換分支後在背景**只重建程式碼部分**;文件變更要手動執行 `/graphify --update`。安裝時若 `.gitattributes` 多出 `graphify-out/graph.json merge=graphify`,刪掉那一行再提交(`graph.json` 不進版控,這行沒有作用)。
+- **文件封存**:當下需求寫的一次性文件(測試 / 驗收報告、審查紀錄、給 Gemini 的提示詞與畫面交接),在該項工作驗收完成後;以及已完成、已取消或已被取代的計畫 / 設計文件,用 `git mv` 搬到 `docs/archive/`(保留原子目錄,例如 `docs/archive/test-reports/`),並把其他文件指向它的連結改成新路徑。`.graphifyignore` 已排除 `**/docs/archive/`,graphify 不讀封存文件。規格與現況文件(PRD、ARCHITECTURE、API、DATABASE、DEPLOYMENT、PROJECT-MAP、各 GUIDE、RUNBOOK、HANDOFF、Gherkin、ADR、DevelopmentProcess 修改紀錄)不封存,直接更新內容。
 
 #### 10.7.1 專案地圖(`docs/PROJECT-MAP.md`)
 

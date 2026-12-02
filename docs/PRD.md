@@ -12,7 +12,7 @@
 | 文件版本 | **v0.13**(2026-10-13) |
 | 建立日期 | 2026-09-24 |
 | 技術棧 | Nginx(TLS / HTTP2 / WebSocket / mTLS)＋ Node.js 22 LTS + Fastify 5 + TypeScript ／ SQL Server 2012(Drizzle ORM)+ Redis 7(詳見 [TECH-STACK.md](TECH-STACK.md)) |
-| 相關文件 | [ARCHITECTURE.md](ARCHITECTURE.md)(整體架構)、[DATABASE.md](DATABASE.md)(資料庫設計)、[TECH-STACK.md](TECH-STACK.md)(技術棧與部署)、[IMPL-PLAN.md](IMPL-PLAN.md)(實作計畫)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)(前端接入規範)、[BACKEND-GUIDE.md](BACKEND-GUIDE.md)(下游後端接入規範)、[DEPLOYMENT.md](DEPLOYMENT.md)(部署與 CI/CD)、[Gherkin/](Gherkin/README.md)(驗收行為規格)、[REFERENCES.md](REFERENCES.md)(既有專案參考) |
+| 相關文件 | [ARCHITECTURE.md](ARCHITECTURE.md)(整體架構)、[DATABASE.md](DATABASE.md)(資料庫設計)、[TECH-STACK.md](TECH-STACK.md)(技術棧與部署)、[IMPL-PLAN.md](IMPL-PLAN.md)(實作計畫)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)(前端接入規範)、[BACKEND-GUIDE.md](BACKEND-GUIDE.md)(下游後端接入規範)、[DEPLOYMENT.md](DEPLOYMENT.md)(部署與 CI/CD)、[Gherkin/](Gherkin/README.md)(驗收行為規格)、[REFERENCES.md](archive/REFERENCES.md)(既有專案參考) |
 | 對應工作流 | NexusPlan **W3. API Gateway + BFF**(時程以 NexusPlan 甘特圖為準) |
 | 規劃依據 | `GigaNexusAIPlan/docs/PRD.md`(§8 W3)、`archatlas/src/data/sample-atlas.json`(`nginx-gateway`、`node-bff` 節點與上下游) |
 | 狀態 | **測試區已上線**(2026-09-30,`giganexus-test.gigasolar.com.tw`);正式區預計 2026-12 建置。待決事項:Q6(待壓測)、Q25、Q29 |
@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | v0.1 | 2026-09-24 | 初稿 |
 | v0.2 | 2026-09-24 | ① 整體架構、資料庫設計、技術棧拆為獨立文件,新增 [IMPL-PLAN.md](IMPL-PLAN.md)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md);② 資料庫改為既有 **SQL Server 2012 Standard**,獨立資料庫 `giganexus_gw`,以 **Drizzle ORM** 存取並同步 Redis(PoC 未過改用 Kysely),DB 連線內網不加密;③ 人事資料改由 **BPM(SQL Server 2019)為主、LOS `EmployeeInfo` 補充**,AD 只負責驗證與群組(D7);④ §7.2 SPA 託管改為子路徑登記、symlink 部署與既有系統過渡;⑤ **LINE 通知暫緩**,移至第三階段;⑥ 統一錯誤回應格式;⑦ Q2、Q3、Q4、Q5、Q7、Q8、Q10 定案 |
-| v0.3 | 2026-09-24 | ① 參考既有 GeneralBackend 專案([REFERENCES.md](REFERENCES.md)):ORM 備案增加第三條路 Sequelize、BPM 欄位對應確定、AD 改為多網域(新增 Q11、Q12);② Q11 定案(三個網域全納入),新增**本機帳號與自行註冊**(§8.2.5),供無 AD 網域的子公司使用;③ Q9、Q13、Q14、Q15 定案:LOS `EmployeeInfo` 欄位對應、公司歸屬取自 LOS / BPM、密碼至少 8 碼、LOS / BPM 找得到就可註冊(找不到才審核);新增兼任帳號與同一人多工號(Q16、Q17);④ Q1、Q12、Q16、Q17 定案:**以 IP 存取、Agent 改用獨立 port `:9443`**、LDAP 過渡期沿用 `ldap://`、兼任帳號不可單獨登入、不同工號不歸戶;⑤ 待決事項除 Q6(待壓測)外全數定案 |
+| v0.3 | 2026-09-24 | ① 參考既有 GeneralBackend 專案([REFERENCES.md](archive/REFERENCES.md)):ORM 備案增加第三條路 Sequelize、BPM 欄位對應確定、AD 改為多網域(新增 Q11、Q12);② Q11 定案(三個網域全納入),新增**本機帳號與自行註冊**(§8.2.5),供無 AD 網域的子公司使用;③ Q9、Q13、Q14、Q15 定案:LOS `EmployeeInfo` 欄位對應、公司歸屬取自 LOS / BPM、密碼至少 8 碼、LOS / BPM 找得到就可註冊(找不到才審核);新增兼任帳號與同一人多工號(Q16、Q17);④ Q1、Q12、Q16、Q17 定案:**以 IP 存取、Agent 改用獨立 port `:9443`**、LDAP 過渡期沿用 `ldap://`、兼任帳號不可單獨登入、不同工號不歸戶;⑤ 待決事項除 Q6(待壓測)外全數定案 |
 | v0.4 | 2026-09-24 | ① 新增**舊單一入口帳號自動遷移**(`PortalSolar.LoginData`,首次登入比對舊密碼後建立本機帳號並強制設定新密碼,新增 Q18–Q20);② 依舊系統原始碼確認密碼演算法與 `Certify` 用途(Q18–Q20 定案),發現舊系統明文密碼問題;Q21 決定**不提供舊系統單一登入相容**,新舊入口並行,轉移約 7 成功能後舊系統逐步關閉(§8.2.6);③ Q22–Q24 定案:**舊系統維持現狀不修改**(參考原始碼為兩三年前的備份)、新入口網忘記密碼採 IT 重設 + Email 連結(細節入口網開發時確定)、新進員工新舊入口都可註冊;④ **兩項安全例外已取得主管與工程師同意**:BFF 連 SQL Server 2012 不加密、連 AD 過渡期使用未加密的 `ldap://`;⑤ 新增 [BACKEND-GUIDE.md](BACKEND-GUIDE.md)(下游後端接入規範、BFF 管理方式、API 上架時程);**下游後端 port 統一使用 51200–51300**;⑥ 新增 §8.1.1 **錯誤代碼總表**,並建立 [Gherkin](Gherkin/README.md) 驗收行為規格;⑦ 新增 [DEPLOYMENT.md](DEPLOYMENT.md):主機 1 GitLab(Ubuntu)、主機 2 測試區 / 主機 3 正式區(Windows + Docker Desktop)、`develop` 自動部署測試區、`main` 手動部署正式區、SPA 打包成映像檔(新增 Q25) |
 | v0.5 | 2026-09-25 | ① `gw.api_route` 新增 `gherkin`(行為規格),`description` 改為 API 用途說明;OpenAPI 以 operation 的 `description` 與 `x-gherkin` 匯入(§8.4.4、[BACKEND-GUIDE.md](BACKEND-GUIDE.md) §6.1);② **後端自動註冊**:測試區、正式區的後端服務啟動時以 API Key 送出 OpenAPI,Gateway 寫入草稿,仍由 IT 核可發佈(§8.4.4、§8.7);新增既有路由查詢端點,供開發者新增 API 前查詢避免重複;③ Q3 修訂:**測試區與正式區設定不再互通**,取消「測試區發佈版本匯出 → 匯入正式區」,兩區各自由後端自動註冊;④ 新增 Node.js 後端 SDK(`sdk/node`)與樣本(`samples/node-backend`,含 AI 協作準則 AGENT.md);⑤ §14.1 新增「Docker Desktop 下 Nginx 看不到真實來源 IP」風險,新增 Q26;§7.6 Agent `limit_conn` 改以裝置憑證計算 |
 | v0.6 | 2026-09-26 | `gw.upstream` 新增 `project`(開發專案:實作該服務的 repo 資料夾名稱),由 OpenAPI 根層 `x-gateway.project`(選用)或 CLI `apply` 帶入;路由查詢回傳並可依此比對關鍵字,讓管理介面與開發者知道每條路由由哪個專案開發(§8.4.4、§8.7、[BACKEND-GUIDE.md](BACKEND-GUIDE.md) §6.1);② 移除測試應用「公司文件系統」(TestGigaAPP):§7.2.1 子路徑 `/dms/`、BACKEND-GUIDE §3.3 port 51290 取消登記 |
@@ -356,7 +356,7 @@ sequenceDiagram
 ```
 
 - **AD 只負責驗證密碼與群組**;部門等人事資料不從 AD 取得,改以 **BPM 為主、LOS `EmployeeInfo` 補充**(工號 = AD 帳號),同步與合併規則見 [DATABASE.md](DATABASE.md) §8。
-- **多 AD 網域**:公司現有「碩禾」(`@gsc.com.tw`,舊)、「碩禾_新」(`@gsmc.com.tw`)、「鹽城碩禾」(`@ygdmc.gsc.com.tw`)三個網域(見 [REFERENCES.md](REFERENCES.md) §1.3),**三者皆納入**(Q11)。BFF 以設定檔列出各網域的服務帳號與 baseDN;公司與網域的對應存於資料庫(`gw.company_ad_domain`)。**沒有網域的子公司員工使用本機帳號**(§8.2.5)。
+- **多 AD 網域**:公司現有「碩禾」(`@gsc.com.tw`,舊)、「碩禾_新」(`@gsmc.com.tw`)、「鹽城碩禾」(`@ygdmc.gsc.com.tw`)三個網域(見 [REFERENCES.md](archive/REFERENCES.md) §1.3),**三者皆納入**(Q11)。BFF 以設定檔列出各網域的服務帳號與 baseDN;公司與網域的對應存於資料庫(`gw.company_ad_domain`)。**沒有網域的子公司員工使用本機帳號**(§8.2.5)。
 - 帳號格式:接受 `sAMAccountName`、`DOMAIN\user`、`user@domain`。帶網域者直接到該網域驗證;只輸入工號時,先看是否有本機帳號,再依**工號字首對應的公司**取得網域清單依序嘗試(例:S → **碩禾 → 碩禾_新**,沿用既有系統的舊網域失敗改試新網域)。完整判斷流程見 §8.2.5。
 - LDAP 函式庫:`ldapts`;**目標為僅允許 LDAPS(636)或 StartTLS**,並信任企業 CA。**過渡期沿用既有系統的 `ldap://`**(內網,Q12 已決定;已取得主管與工程師同意,2026-09-24),W2 為網域控制站補發憑證後改為 LDAPS。
 - 停用/鎖定/密碼過期的 AD 帳號回覆明確但不洩漏細節的錯誤代碼。
@@ -496,7 +496,7 @@ sequenceDiagram
 - **觸發條件**:以工號登入、尚無本機帳號、AD 查無此帳號(所屬公司無網域,或所有網域都找不到)。**AD 找得到帳號但密碼錯誤時,不改試舊入口**,避免繞過 AD。
 - **資格**:工號須在 LOS / BPM 為在職;離職者不遷移。`LoginData.Certify` 在舊系統建立帳號時固定寫入 `NoPass`、登入時並未使用,Gateway 也不以此判斷(Q19 已決定)。
 - **比對方式**:用舊系統演算法加密使用者輸入的密碼,與 `PNum` 比對;**不解密、不複製舊密碼**,舊密文不寫入 `giganexus_gw`。演算法依舊系統原始碼移植(DES-CBC、PKCS7 填補,金鑰與 IV 由固定字串的 MD5 導出,輸出 Base64;細節見 [DATABASE.md](DATABASE.md) §9.1,Q18 已決定)。**NAS 上的原始碼為兩三年前的備份,現行正式版本可能不同**,因此必須以現行系統建立的測試帳號確認密文一致後才啟用。
-- **舊系統的密碼保護很弱**:依備份原始碼,舊註冊頁會把「確認密碼」**以明文**存進 `LoginData.EName`,舊忘記密碼頁會解密並在畫面上顯示原密碼(見 [REFERENCES.md](REFERENCES.md) §2.3)。**舊系統維持現狀、不做修改**(Q22);Gateway 將舊密碼一律視為已外洩,遷移後必須設定新密碼,且不讀取 `EName`。
+- **舊系統的密碼保護很弱**:依備份原始碼,舊註冊頁會把「確認密碼」**以明文**存進 `LoginData.EName`,舊忘記密碼頁會解密並在畫面上顯示原密碼(見 [REFERENCES.md](archive/REFERENCES.md) §2.3)。**舊系統維持現狀、不做修改**(Q22);Gateway 將舊密碼一律視為已外洩,遷移後必須設定新密碼,且不讀取 `EName`。
 - **強制改密碼**:舊系統使用可逆的 DES 加密,舊密碼視為不安全,遷移後一律要求設定新密碼。完成前只取得 10 分鐘有效、只能呼叫 `/api/auth/password/change` 的限定憑證,不發正式 Token;中途離開者下次登入(以剛建立的本機帳號驗證)仍會被要求設定新密碼。
 - **只遷移一次**:建立本機帳號後一律使用 `gw.local_credential`,不再查 `LoginData`;新舊系統的密碼各自獨立,**不回寫舊系統**。
 - 失敗次數與鎖定沿用本機帳號規則(以工號計)。舊演算法金鑰與 `LoginData` 連線資訊存於 Docker secret,**不寫入文件與版控**。
@@ -523,7 +523,7 @@ sequenceDiagram
 
 #### 8.2.6 新舊入口並行(不提供舊系統單一登入相容)
 
-> **Q21 已決定:不提供。** 新入口網與舊單一入口**雙系統並行**:尚未轉移的子系統(MBO、PRS 季考核、年終考核、福委會等)仍由舊入口以 `EipLogin` 連結進入(見 [REFERENCES.md](REFERENCES.md) §2.4)。功能轉移達約 **7 成**後,舊系統逐步關閉已轉移的功能;全部轉移後停用舊入口與 `LoginData` 讀取(Q20)。
+> **Q21 已決定:不提供。** 新入口網與舊單一入口**雙系統並行**:尚未轉移的子系統(MBO、PRS 季考核、年終考核、福委會等)仍由舊入口以 `EipLogin` 連結進入(見 [REFERENCES.md](archive/REFERENCES.md) §2.4)。功能轉移達約 **7 成**後,舊系統逐步關閉已轉移的功能;全部轉移後停用舊入口與 `LoginData` 讀取(Q20)。
 
 - Gateway **不產生**舊格式的 `EipLogin` 連結,也不持有其金鑰。
 - 並行期間,已遷移的使用者在新舊系統有**兩組各自獨立的密碼**(新密碼不回寫舊系統);新入口網的登入與改密碼頁需明示此點。
@@ -722,7 +722,7 @@ sequenceDiagram
 - **站內通知收件匣**(v0.11):`GET /api/notify/messages?unread=&page=&pageSize=`(我的通知,新到舊,含未讀數)、`POST /api/notify/messages/:id/read`、`POST /api/notify/messages/read-all`;登入者只能讀寫自己的通知。`/ws/notify` 只推播新通知,未連線期間的通知以此查詢。
 - **紀錄**:每則發送寫入 `gw.notify_log`(狀態、重試次數、錯誤訊息、供應商回應 ID)。
 - **監控告警**:Prometheus Alertmanager 的 Email 告警亦可透過本服務的 webhook 端點發送。
-- **公告 / 廣播**(v0.13,2026-10-07,NOTIFY-PLAN N1 / 甘特圖 W10-2,BFF 已實作):一則公告一筆 `gw.notify_announcement`(不逐人複製);對象 = 指定工號 ∪ AD 群組 ∪ ((全公司 ∪ 公司 ∪ 部門含下層) ∩ 職級門檻),比對 `gw.user`(人員同步的全體在職員工);管道 `portal` / `itapp`(`/ws/notify?app=` 即時 + 收件匣)、`email`(逐人寄,沿用 `MAIL_RATE_PER_SEC`)、`agent`(N4 開放)。內文為 HTML,儲存前白名單清洗,圖片只接受 `/api/notify/assets/{id}`。權限:`notify.announce.publish`(只能發給本部門)、`notify.announce.publish.all`(全公司、管理所有公告)、`notify.settings.write`(通知設定),三者預設給 `gw-super-admin`。API:發布端 `GET /api/notify/compose-options`、`POST /api/notify/announcements[/preview]`、`PATCH /:id`、`GET /api/notify/announcements`、`GET /:id/receipts`(可 CSV)、`POST /:id/revoke`、`POST /:id/remind`、`POST /api/notify/assets`;收件端 `GET /api/notify/feed?app=`、`GET /api/notify/archive`、`GET /api/notify/announcements/:id`、`POST /:id/read`、`POST /:id/ack`、`GET /api/notify/assets/:id`;設定 `GET/PUT /api/admin/notify/settings`、`GET /api/admin/notify/settings/retention-preview`。新錯誤代碼 `AUDIENCE_NOT_ALLOWED`。設計與後續工作見 [NOTIFY-PLAN.md](NOTIFY-PLAN.md)。
+- **公告 / 廣播**(v0.13,2026-10-07,NOTIFY-PLAN N1 / 甘特圖 W10-2,BFF 已實作):一則公告一筆 `gw.notify_announcement`(不逐人複製);對象 = 指定工號 ∪ AD 群組 ∪ ((全公司 ∪ 公司 ∪ 部門含下層) ∩ 職級門檻),比對 `gw.user`(人員同步的全體在職員工);管道 `portal` / `itapp`(`/ws/notify?app=` 即時 + 收件匣)、`email`(逐人寄,沿用 `MAIL_RATE_PER_SEC`)、`agent`(N4 開放)。內文為 HTML,儲存前白名單清洗,圖片只接受 `/api/notify/assets/{id}`。權限:`notify.announce.publish`(只能發給本部門)、`notify.announce.publish.all`(全公司、管理所有公告)、`notify.settings.write`(通知設定),三者預設給 `gw-super-admin`。API:發布端 `GET /api/notify/compose-options`、`POST /api/notify/announcements[/preview]`、`PATCH /:id`、`GET /api/notify/announcements`、`GET /:id/receipts`(可 CSV)、`POST /:id/revoke`、`POST /:id/remind`、`POST /api/notify/assets`;收件端 `GET /api/notify/feed?app=`、`GET /api/notify/archive`、`GET /api/notify/announcements/:id`、`POST /:id/read`、`POST /:id/ack`、`GET /api/notify/assets/:id`;設定 `GET/PUT /api/admin/notify/settings`、`GET /api/admin/notify/settings/retention-preview`。新錯誤代碼 `AUDIENCE_NOT_ALLOWED`。設計與後續工作見 [NOTIFY-PLAN.md](archive/NOTIFY-PLAN.md)。
 
 ### 8.6 Webhook 模組
 
@@ -873,7 +873,7 @@ SQL Server `gw` schema 與 Redis 鍵設計詳見 **[DATABASE.md](DATABASE.md)**:
 | LINE 訊息費用(暫緩,開發 LINE 時處理) | Messaging API 依方案有免費額度上限 | 預估每月訊息量;非緊急通知以 Email/站內為主 |
 | 裝置憑證發放與撤銷 | 200 台電腦憑證管理 | AD CS Autoenrollment + GPO;CRL 由 Pipeline 定期更新至 Nginx |
 | 下游服務未改造 | 既有系統不認 `X-Internal-Token` | 過渡期允許路由設定傳 `X-User-*` 標頭,且上游僅接受來自 BFF 網段 |
-| 資料庫版本老舊 | 現有 SQL Server 2012 RTM 已停止支援、不支援 TLS 1.2 與 JSON 函式;Drizzle 的 MSSQL 支援仍為 Beta | W3-1 完成 PoC,未通過改用 Kysely;**兩者皆無法在 2012 上使用時走第三條路:沿用 GeneralBackend 已驗證的 Sequelize 6 + mssql/tedious**([REFERENCES.md](REFERENCES.md) §1.1);設計只用 2012 支援的功能;DB 連線內網不加密並加防火牆與最小權限帳號(見 [TECH-STACK.md](TECH-STACK.md) §4) |
+| 資料庫版本老舊 | 現有 SQL Server 2012 RTM 已停止支援、不支援 TLS 1.2 與 JSON 函式;Drizzle 的 MSSQL 支援仍為 Beta | W3-1 完成 PoC,未通過改用 Kysely;**兩者皆無法在 2012 上使用時走第三條路:沿用 GeneralBackend 已驗證的 Sequelize 6 + mssql/tedious**([REFERENCES.md](archive/REFERENCES.md) §1.1);設計只用 2012 支援的功能;DB 連線內網不加密並加防火牆與最小權限帳號(見 [TECH-STACK.md](TECH-STACK.md) §4) |
 | 外部人員資料來源 | BPM / LOS 欄位對應未定(Q9)或來源表結構變動 | 以唯讀 view 隔離;同步安全檢查(筆數異常中止);未就緒前以 AD 資料登入 |
 | 本機帳號密碼外洩或被猜測 | Gateway 需自行保管無網域員工的密碼 | Argon2id 雜湊、登入與註冊限流、10 次失敗鎖定、驗證連結只寄至 BPM / LOS 登記的 Email;第三階段評估 TOTP 多因素驗證 |
 | 冒用他人工號註冊 | 工號與姓名容易取得 | 需工號 + 姓名 + 在職;有 Email 者須點擊寄到 LOS / BPM 登記 Email 的驗證連結;無 Email 者另比對到職日並通知其主管;LOS / BPM 查無者須管理員審核 |
