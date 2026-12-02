@@ -1,7 +1,7 @@
 # GigaNexus — API / Nginx 監控計畫
 
 > 甘特圖工作流 **W9「API / Nginx 監控(觀測)」**。**時程以 NexusPlan 甘特圖為準**,本文不列日期。
-> 相關文件:[PRD.md](PRD.md) §7.7、§12、[BACKEND-GUIDE.md](BACKEND-GUIDE.md) §7.5、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)、[DEPLOYMENT.md](DEPLOYMENT.md);觀測服務 `../giga-observe`(由工作區外的 DevOpsDiagram 複製,原專案只作參考、不修改)。
+> 相關文件:[PRD.md](../PRD.md) §7.7、§12、[BACKEND-GUIDE.md](../BACKEND-GUIDE.md) §7.5、[FRONTEND-GUIDE.md](../FRONTEND-GUIDE.md)、[DEPLOYMENT.md](../DEPLOYMENT.md);觀測服務 `../giga-observe`(由工作區外的 DevOpsDiagram 複製,原專案只作參考、不修改)。
 
 ---
 

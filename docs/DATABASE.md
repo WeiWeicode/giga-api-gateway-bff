@@ -412,7 +412,7 @@ sequenceDiagram
 
 | 來源 | 主機 / 版本 | 讀取對象 | 帳號權限 | 連線加密 | 角色 |
 | --- | --- | --- | --- | --- | --- |
-| **BPM** | 獨立主機,**SQL Server 2019 Standard**(`15.0.2160.4`,RTM-GDR) | EFGP 組織資料表(`Users`、`Functions`、`OrganizationUnit`、`Organization`、`FunctionDefinition`、`FunctionLevel`),建議包成唯讀 view([REFERENCES.md](REFERENCES.md) §1.2) | 唯讀,僅 SELECT 指定 view / 表 | **`encrypt: true`**(2019 支援 TLS 1.2);BPM 憑證若非企業 CA 簽發,加 `trustServerCertificate: true`。既有 GeneralBackend 目前以不加密連線,Gateway 改為加密 | **主要來源** |
+| **BPM** | 獨立主機,**SQL Server 2019 Standard**(`15.0.2160.4`,RTM-GDR) | EFGP 組織資料表(`Users`、`Functions`、`OrganizationUnit`、`Organization`、`FunctionDefinition`、`FunctionLevel`),建議包成唯讀 view([REFERENCES.md](archive/REFERENCES.md) §1.2) | 唯讀,僅 SELECT 指定 view / 表 | **`encrypt: true`**(2019 支援 TLS 1.2);BPM 憑證若非企業 CA 簽發,加 `trustServerCertificate: true`。既有 GeneralBackend 目前以不加密連線,Gateway 改為加密 | **主要來源** |
 | **LOS** | 與 `giganexus_gw` 同一台 **SQL Server 2012** | `[LOS].[dbo].[EmployeeInfo]`(含兼任帳號 `IsVUser = 1`);建議 DBA 提供**排除個資欄位**的唯讀 view | 唯讀,僅 SELECT 該 view | `encrypt: false`(同 §0 決策) | 補充來源 |
 | **舊單一入口** | 與 LOS 同一台 **SQL Server 2012** | `[PortalSolar].[dbo].[LoginData]`,只在舊帳號首次登入時讀取(§9) | 唯讀,僅 SELECT 指定 view | `encrypt: false`(同 §0 決策) | 帳號遷移 |
 
@@ -425,7 +425,7 @@ sequenceDiagram
 - **對應鍵**:工號(BPM `Users.id` = LOS `UserID` = AD `sAMAccountName`)。比對前一律去除空白並轉大寫。
 - **合併規則**:同一欄位 **BPM 有值用 BPM,否則用 LOS,兩者皆無才用 AD**。
 - 兩個來源都查無此工號(外包、服務帳號):仍可登入,`profile_source = ad_only`,部門為 NULL。
-- 欄位對應(BPM 依 GeneralBackend 已驗證的 EFGP 查詢,見 [REFERENCES.md](REFERENCES.md) §1.2;LOS 依 `EmployeeInfo` 欄位,PRD Q9 已決定):
+- 欄位對應(BPM 依 GeneralBackend 已驗證的 EFGP 查詢,見 [REFERENCES.md](archive/REFERENCES.md) §1.2;LOS 依 `EmployeeInfo` 欄位,PRD Q9 已決定):
 
 | `gw.user` 欄位 | BPM(主) | LOS `EmployeeInfo`(補充) | AD(最後) |
 | --- | --- | --- | --- |

@@ -515,7 +515,7 @@ flowchart LR
 
 ## 11. API 監控(giga-observe)
 
-> 規劃與決策見 [MONITORING-PLAN.md](MONITORING-PLAN.md)。畫面在 GigaItApp「API Gateway 管理 › 架構觀測」;資料存在 giga-observe(測試區、正式區各一套,不可跨區送)。
+> 規劃與決策見 [MONITORING-PLAN.md](archive/MONITORING-PLAN.md)。畫面在 GigaItApp「API Gateway 管理 › 架構觀測」;資料存在 giga-observe(測試區、正式區各一套,不可跨區送)。
 
 ### 11.1 一鍵接入(Node.js / Fastify)
 

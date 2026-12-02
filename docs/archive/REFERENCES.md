@@ -32,13 +32,13 @@ new Sequelize(database, username, password, {
 })
 ```
 
-- **已證明**:目前的 Node.js(`node:alpine`)+ tedious 18 在 `encrypt: false` 下可穩定連線 SQL Server 2012 RTM,與 [DATABASE.md](DATABASE.md) §0「內網不加密」決策一致。
+- **已證明**:目前的 Node.js(`node:alpine`)+ tedious 18 在 `encrypt: false` 下可穩定連線 SQL Server 2012 RTM,與 [DATABASE.md](../DATABASE.md) §0「內網不加密」決策一致。
 - Gateway 的 W3-1 PoC 以此組連線參數為**基準設定**;Drizzle 與 Kysely 底層同為 tedious,連線層行為應相同,PoC 重點放在 ORM 產生的 SQL 與 2012 的相容性。
-- **備案(第三條路)**:若 Drizzle 與 Kysely 在 2012 上都無法通過 PoC,改用本專案已驗證的 **Sequelize 6 + mssql/tedious** 組合(見 [TECH-STACK.md](TECH-STACK.md) §4)。
+- **備案(第三條路)**:若 Drizzle 與 Kysely 在 2012 上都無法通過 PoC,改用本專案已驗證的 **Sequelize 6 + mssql/tedious** 組合(見 [TECH-STACK.md](../TECH-STACK.md) §4)。
 
 ### 1.2 BPM(EFGP)人員與組織查詢(已驗證)
 
-`controllers/GeneralControlle.js` 以 `mssql` 直接查詢 BPM 資料庫(SQL Server 2019)的 EFGP 組織資料表,可作為 [DATABASE.md](DATABASE.md) §8.2 BPM 欄位對應的依據(PRD Q9):
+`controllers/GeneralControlle.js` 以 `mssql` 直接查詢 BPM 資料庫(SQL Server 2019)的 EFGP 組織資料表,可作為 [DATABASE.md](../DATABASE.md) §8.2 BPM 欄位對應的依據(PRD Q9):
 
 | 資料 | BPM 來源 | 說明 |
 | --- | --- | --- |
@@ -75,8 +75,8 @@ new Sequelize(database, username, password, {
 
 | 既有做法 | 原因 | Gateway 做法 |
 | --- | --- | --- |
-| 每次請求 `sql.connect(...)` 建立連線 | 高併發時連線數失控 | 每個資料庫一個長期連線池([TECH-STACK.md](TECH-STACK.md) §4) |
-| CORS 允許跨來源並攜帶 Cookie | Gateway 為同網域,不需要 CORS | 同網域 + httpOnly Cookie + CSRF([FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)) |
+| 每次請求 `sql.connect(...)` 建立連線 | 高併發時連線數失控 | 每個資料庫一個長期連線池([TECH-STACK.md](../TECH-STACK.md) §4) |
+| CORS 允許跨來源並攜帶 Cookie | Gateway 為同網域,不需要 CORS | 同網域 + httpOnly Cookie + CSRF([FRONTEND-GUIDE.md](../FRONTEND-GUIDE.md)) |
 | `jsonwebtoken` 對稱金鑰 | 下游服務需持有同一把密鑰才能驗證 | ES256 非對稱金鑰 + JWKS(PRD §8.2.2) |
 | `activedirectory2` | 其底層 `ldapjs` 已停止維護 | `ldapts`(PRD §8.2.1) |
 | `ldap://` 未加密 | 帳密以明文傳輸 | 過渡期沿用 `ldap://`(Q12),補發憑證後改 LDAPS / StartTLS |
@@ -96,7 +96,7 @@ new Sequelize(database, username, password, {
 
 - `Login.AccoutCheck`:以 `PID`(工號)查 `LoginData`,將輸入密碼經 `Cipher.Encrypt` 加密後與 `PNum` 比對。
 - `Cipher.Encrypt`:`MD5(UTF8(金鑰字串 + 伺服器常數))` 的前 8 bytes 為 DES 金鑰、後 8 bytes 為 IV;DES-CBC、PKCS7 填補;輸出 Base64。常數字串不在本文件記錄。
-- 驗證時**不檢查** `Certify`。Gateway 據此移植比對邏輯([DATABASE.md](DATABASE.md) §9.1)。
+- 驗證時**不檢查** `Certify`。Gateway 據此移植比對邏輯([DATABASE.md](../DATABASE.md) §9.1)。
 
 ### 2.2 舊註冊與忘記密碼
 
