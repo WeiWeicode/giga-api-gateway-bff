@@ -2,6 +2,11 @@
 
 > 新紀錄加在最上方;範圍 `bff/`、`nginx/`、`db/`、`deploy/`;格式見 `AGENT.md` §9。
 
+## 2026-12-03 gw-super-admin 補 NetOps 新增的 11 個選單 / 按鈕(配合 NetOps AV 上正式區)
+- 內容:`deploy/super-admin-grants.yaml` 補 NetOps WR、SG、PR、TS、AV 新增的 11 個節點(`netops.pa-live.ai`、`netops.segment-page.*`、`netops.pa-policy-page.*`、`netops.pa-signature-page.*`、`netops.ad-insight.read` / `.ai`),和 NetOps `deploy/gateway-rbac.yaml`(develop `5a4cca9`)`netops-admin` 39 項一致;避免正式區指派 `netops-admin` 時防提權檢查擋下(2026-11-16 發生過)。只新增,不改腳本。
+- 檔案:`deploy/super-admin-grants.yaml`
+- 驗證:以 NetOps develop 的 `gateway-rbac.yaml` 與本檔比對,差集為 0。套用由使用者在主機 2 / 主機 3 執行 `apply-super-admin-grants.sh`(`netops.ad-insight.*` 要等 NetOps `rbac-*` 套用後才登記,否則腳本會中止)
+
 ## 2026-11-04 gw-super-admin 只新增權限的套用流程(配合 NetOps D1)
 - 內容:NetOps 上線後在 GigaItApp 指派 `netops-admin` / `netops-viewer` 回 403「不可指派或移除含有您沒有的權限的角色」:防提權檢查要求操作人擁有角色的全部權限,`gw-super-admin` 沒有 `netops.*`。需求方決定(2026-11-04)「超管補 netops.*」,不改檢查規則。CLI `apply` 的 `roles[].permissions` 是整組取代,直接套只含 `netops.*` 的檔會洗掉 `gw.admin.*`,所以新增:`deploy/super-admin-grants.yaml`(只列要新增的權限,目前為 NetOps 的 12 個選單 / 按鈕)、`deploy/super-admin-grants-plan.mjs`(以 migrate 映像唯讀查出目前權限,輸出「目前 ∪ 新增」的 apply 檔;目前 0 筆、角色不存在、權限未登記都中止)、`deploy/apply-super-admin-grants.sh`(計畫 → 確認 → 重新計畫比對一致才 apply → 再驗證)。DEPLOYMENT §3.5.1 寫明新應用上線都要照做;FRONTEND-GUIDE §7.4 應用登記一列補上。不隨 CI 套用。
 - 檔案:`deploy/super-admin-grants.yaml`、`deploy/super-admin-grants-plan.mjs`、`deploy/apply-super-admin-grants.sh`、`docs/DEPLOYMENT.md` §3.5.1、`docs/FRONTEND-GUIDE.md` §7.4
