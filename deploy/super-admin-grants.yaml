@@ -42,3 +42,15 @@ grants:
       - netops.pa-insight.ai
       - netops.pa-search.ai
       - netops.pa-events.ai
+      # NetOps WR、SG、PR、TS、AV 新增(2026-12-03,補齊至 NetOps deploy/gateway-rbac.yaml(develop)的 netops-admin 39 項;AV 上正式區前)
+      - netops.pa-live.ai
+      - netops.segment-page.read
+      - netops.segment-page.write
+      - netops.pa-policy-page.read
+      - netops.pa-policy-page.refresh
+      - netops.pa-policy-page.ai
+      - netops.pa-signature-page.read
+      - netops.pa-signature-page.refresh
+      - netops.pa-signature-page.ai
+      - netops.ad-insight.read
+      - netops.ad-insight.ai
