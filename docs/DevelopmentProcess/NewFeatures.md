@@ -2,6 +2,11 @@
 
 > 新紀錄加在最上方;格式見 `AGENT.md` §9。
 
+## 2026-12-04 文件:登記 NetOps 共用資料庫獨立 schema `netops`
+- 內容:配合 NetOps DB-0 / DB-1(ARCHITECTURE D51,MR !222 / !224),於 `docs/DATABASE.md` 開頭加註 `giganexus_gw` 獨立 schema `netops` 屬 NetOps(自有隔離帳號、migration 紀錄表 `netops.__netops_migrations` 不使用 `drizzle` schema,BFF 不讀寫 `netops`)。程式不改。
+- 檔案:`docs/DATABASE.md`、`docs/DevelopmentProcess/NewFeatures.md`
+- 驗證:文件審閱;對照 `NetOps/docs/DATABASE.md` §0.2
+
 ## 2026-11-25 文件:MES 服務代碼改為 mes-api、登記 giga-MES
 - 內容:配合 giga-MES(舊 wei_web 轉移)決定後端改用 Node.js。BACKEND-GUIDE §3.3 的 51210 由 `go-mes` 改為 `mes-api`(port 不變,系統代碼 `mes`、SPA `/mes/`、API `/api/mes/*`),§3.2 註明下文範例的 `go-mes` 只是示意;AGENT.md §10.2 專案登記、§10.3 相依關係加 giga-MES。程式不改。
 - 檔案:`docs/BACKEND-GUIDE.md`(§3.2、§3.3)、`AGENT.md`(§10.2、§10.3)
