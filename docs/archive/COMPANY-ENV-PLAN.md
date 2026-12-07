@@ -2,7 +2,7 @@
 
 > 開發機以 `bff/.env` 直連公司 SQL Server 2012 測試庫 `giganexus_gw_test`(與測試區共用)開發;驗證以測試區為準。
 > 本文件列出部署到公司**測試區(主機 2)/ 正式區(主機 3)**時需要修改或補齊的檔案與設定。
-> 前置工作編號(P-xx)見 [IMPL-PLAN.md](IMPL-PLAN.md) §3;部署流程見 [DEPLOYMENT.md](DEPLOYMENT.md)。
+> 前置工作編號(P-xx)見 [IMPL-PLAN.md](../IMPL-PLAN.md) §3;部署流程見 [DEPLOYMENT.md](../DEPLOYMENT.md)。
 > **CI / Registry / AD CS 憑證尚未就緒時,測試區依 [TEST-DEPLOY-RUNBOOK.md](TEST-DEPLOY-RUNBOOK.md) 在主機 2 手動架設**(含臨時自簽憑證、主機上建置映像、Gateway → 員工入口網 → IT 管理系統的部署順序)。
 > **GitLab(主機 1)與 Runner(主機 2)的架設步驟見 [GITLAB-SETUP.md](GITLAB-SETUP.md)。**
 
@@ -70,7 +70,7 @@ SQL Server 2012 主機:`10.10.130.220`(`11.00.2100`,Navicat 連線名稱「開�
 | 檔案 / 項目 | 需要調整 | 依賴 |
 | --- | --- | --- |
 | ~~DBA 建立 `giganexus_gw`、`giganexus_gw_test`、schema `gw`、`gw_app` / `gw_migrate` 帳號、`gw_app_role`~~ **已完成(2026-09-30,見 §1.0)** | — | P-01 |
-| ~~M0:Drizzle × SQL Server 2012 複驗~~ | ✅ 2026-10-02 完成:DBA 另建整合測試專用庫 `giganexus_gw_poc_test`(`db/dba/05-poc-test-db.sql`),`test:int` 15 項全數通過([TECH-STACK.md](TECH-STACK.md) §4.1)。`bff/.env` 的 `GW_TEST_DB_NAME` 一律指向此庫,**不可指向 `giganexus_gw_test`**(會清空測試區) | P-04 |
+| ~~M0:Drizzle × SQL Server 2012 複驗~~ | ✅ 2026-10-02 完成:DBA 另建整合測試專用庫 `giganexus_gw_poc_test`(`db/dba/05-poc-test-db.sql`),`test:int` 15 項全數通過([TECH-STACK.md](../TECH-STACK.md) §4.1)。`bff/.env` 的 `GW_TEST_DB_NAME` 一律指向此庫,**不可指向 `giganexus_gw_test`**(會清空測試區) | P-04 |
 | migration 套用 | 三個 migration(`20260924114259_init`、`20260925021314_api_route_gherkin`:`gw.api_route.gherkin NVARCHAR(MAX)`、`20260926011642_upstream_project`:`gw.upstream.project VARCHAR(100)`)需在 2012 測試庫以 `npm run db:migrate` 實際套用一次。**已完成(2026-09-30)**:以 `gw_migrate` 套用至 `10.10.130.220` `giganexus_gw_test`,schema `gw` 共 31 張表,`drizzle.__drizzle_migrations` 3 筆;`gw_app` 對 `audit_log` / `auth_log` / `api_access_log` 僅有 SELECT、INSERT(DENY 生效) | P-04 |
 | `bff/src/db/external/bpm.ts` | 欄位依 BPM 負責人實際提供的唯讀 view 調整(目前依本機模擬 view `dbo.vw_gn_employee`) | P-12 |
 | `bff/src/db/external/los.ts` | 欄位與型別依 DBA 提供的 LOS view 調整;確認日期欄位確實為 `d/M/yyyy` 字串 | P-12 |

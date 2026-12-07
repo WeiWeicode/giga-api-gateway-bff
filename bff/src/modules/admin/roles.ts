@@ -15,6 +15,8 @@
  * - :role 為角色代碼或 role_id。寫入與 gw.audit_log 同一交易。
  * - 影響使用者權限的變更(刪除角色、AD 群組對應、刪除已授予的權限)遞增全體 perm_version,提交後清除 pv 快取(DATABASE.md §7.2)。
  * - 防止提權:AD 群組對應的角色所含權限須是操作人本身具備的;gw-super-admin 的 AD 群組不開放以 API 修改(維持 CLI apply)。
+ * - 畫面節點綁定的 API 權限同樣須是操作人具備的;例外:有效角色含 gw-super-admin 的登入者可綁定 / 移除自己沒有的權限
+ *   (節點專屬權限沒人擁有時由超級管理員補綁,PRD §8.3.4),稽核紀錄標記 bypassEscalation;API Key 操作人不放寬。
  */
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
@@ -40,7 +42,7 @@ import {
 } from '../../db/schema/index.js';
 import { GwError } from '../../errors.js';
 import { clientKey } from '../auth/api-key.js';
-import { bumpAllPermVersions, includesOf } from '../rbac/permission.js';
+import { bumpAllPermVersions, includesOf, loadUserFacts, resolveRoles } from '../rbac/permission.js';
 import { writeAudit } from './audit-log.js';
 import { createAuthorizer, type Actor } from './authorize.js';
 import { permParts, type Tx } from './route-import.js';
@@ -48,6 +50,7 @@ import { permParts, type Tx } from './route-import.js';
 const READ = 'gw.admin.rbac.read';
 const WRITE = 'gw.admin.rbac.write';
 const PROTECTED_ROLES = new Set(['gw-super-admin']);
+const SUPER_ADMIN = 'gw-super-admin';
 const ROW_VER = { type: 'string', pattern: '^[0-9a-fA-F]{16}$' };
 const ROLE_PARAMS = { type: 'object', required: ['role'], properties: { role: { type: 'string', minLength: 1, maxLength: 50 } } };
 const CODE_PARAMS = { type: 'object', required: ['code'], properties: { code: { type: 'string', minLength: 1, maxLength: 100 } } };
@@ -74,6 +77,17 @@ const roles: FastifyPluginAsync = async (app) => {
       .where(/^\d+$/.test(ref) ? eq(role.roleId, Number(ref)) : eq(role.code, ref));
     if (!r) throw new GwError('VALIDATION_FAILED', '角色不存在', [{ field: 'role', message: ref }]);
     return r;
+  }
+
+  /**
+   * 操作人(已通過 authorize)的有效角色(resolveRoles,即時計算)含 gw-super-admin 時回傳其取得來源(稽核用),否則 null;
+   * API Key 操作人與停用帳號一律 null
+   */
+  async function superAdminSources(actor: Actor): Promise<string[] | null> {
+    if (actor.userId === null) return null;
+    const { isDisabled, facts } = await loadUserFacts(app.db, actor.userId);
+    if (isDisabled) return null;
+    return (await resolveRoles(app.db, facts)).find((r) => r.code === SUPER_ADMIN)?.sources ?? null;
   }
 
   async function findPermission(code: string) {
@@ -407,24 +421,29 @@ const roles: FastifyPluginAsync = async (app) => {
           cur.kind === 'menu' ? '選單只能綁定已存在的 API 讀取權限(代碼以 .read 結尾)' : '只能綁定已存在的 API 權限(kind = api)',
           bad.map((c) => ({ field: 'includes', message: c })),
         );
-      // 防止提權:隨附的權限須是操作人本身具備的
+      // 防止提權:隨附的權限須是操作人本身具備的;超級管理員例外(稽核標記)
       const before = (await includesOf(app.db, [cur.code])).get(cur.code) ?? [];
       const changed = [...codes.filter((c) => !before.includes(c)), ...before.filter((c) => !codes.includes(c))];
+      let bypass: { bypassEscalation: true; bypassed: string[]; superAdminSources: string[] } | null = null;
       if (changed.length) {
         const mine = await actor.permissions();
         const lacking = changed.filter((c) => !mine.has(c));
-        if (lacking.length)
-          throw new GwError(
-            'PERMISSION_DENIED',
-            '不可隨附或移除您沒有的權限',
-            lacking.map((c) => ({ field: 'includes', message: c })),
-          );
+        if (lacking.length) {
+          const sources = await superAdminSources(actor);
+          if (!sources)
+            throw new GwError(
+              'PERMISSION_DENIED',
+              '不可隨附或移除您沒有的權限',
+              lacking.map((c) => ({ field: 'includes', message: c })),
+            );
+          bypass = { bypassEscalation: true, bypassed: lacking.sort(), superAdminSources: sources };
+        }
       }
       await write(actor, changed.length > 0, async (tx) => {
         await tx.delete(permissionInclude).where(eq(permissionInclude.permissionId, cur.permissionId));
         for (const f of found)
           await tx.insert(permissionInclude).values({ permissionId: cur.permissionId, includedPermissionId: f.id, createdBy: actor.name.slice(0, 64) });
-        await writeAudit(tx, actor, 'permission.includes', 'permission', cur.code, { includes: before }, { includes: codes.sort() });
+        await writeAudit(tx, actor, 'permission.includes', 'permission', cur.code, { includes: before }, { includes: codes.sort(), ...bypass });
       });
       return { code: cur.code, includes: codes.sort() };
     },

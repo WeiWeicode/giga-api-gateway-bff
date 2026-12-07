@@ -3,7 +3,7 @@
 > 本文件是 AI 程式助手（如 Claude、Gemini）在本專案中的行為準則。
 > 所有 AI 協作開發必須遵守以下規範。
 > 本專案與 GigaItApp、giga-Portal、RustIt(Endpoint Server + Agent)等專案**放在同一層目錄、互相依賴**,跨專案的規則見 **§10 多專案工作區**;其他專案的 AGENT.md 也以 §10 為準。
-> **AI 分工**:Claude 負責前後端,著重邏輯、框架、架構規劃與寫計畫;Gemini 負責前端頁面與元件、寫需求企劃、執行測試與寫報告,不能動前端邏輯層、後端、CI/CD、Docker — 見 **§10.8**。找程式碼先用 CodeGraph,找不到再看專案地圖 — 見 **§10.7.0**。
+> **AI 分工**:Claude 與 Gemini 都可規劃與寫程式,由需求方指定互相審查,敏感變更合併前須有另一方審查紀錄 — 見 **§10.8**。找程式碼先用 CodeGraph,找不到再看專案地圖 — 見 **§10.7.0**。
 > **Git 分支與推送**:開發一律在 `feature/*` 等工作分支,`develop`(測試區)/ `main`(正式區)只透過 GitLab Merge Request 由 Maintainer 合併;AI 不得推送 `develop` / `main`、不得 force push — 見 **§10.10**。
 > **Claude 子代理**:Claude 開工前確認 `~/.claude/agents/` 有 explore、code-reviewer、security-auditor、debugger、test-runner、refactor-assistant;缺少時先詢問使用者是否建立 — 見 **§10.9**。
 
@@ -149,8 +149,8 @@
 | 後端規範 | `docs/BACKEND-GUIDE.md` | 下游 port、內部 Token、OpenAPI 上架 |
 | 端點 Agent 通道 | `docs/ENDPOINT-AGENT-GUIDE.md` | RustIt 的 Endpoint Server(Node.js)、Rust Agent、Watchdog:`:9443` HTTPS / WebSocket 通道、裝置憑證、本機具名管道 |
 | 部署 | `docs/DEPLOYMENT.md` | CI/CD、各元件部署與回滾、機密 |
-| 公司環境清單 | `docs/COMPANY-ENV-PLAN.md` | 部署到測試區 / 正式區需調整的檔案與前置工作 |
-| 既有專案參考 | `docs/REFERENCES.md` | GeneralBackend、舊單一入口 |
+| 公司環境清單 | `docs/archive/COMPANY-ENV-PLAN.md` | 部署到測試區 / 正式區需調整的檔案與前置工作 |
+| 既有專案參考 | `docs/archive/REFERENCES.md` | GeneralBackend、舊單一入口 |
 | 下游後端樣本 | `samples/node-backend/AGENT.md` | Node.js 後端樣本與 SDK(`sdk/node`)的 AI 協作準則:新增 API 前先查既有路由、GW_ENV、自動註冊 |
 | 驗收場景 | `docs/Gherkin/*.feature` | 各功能的驗收行為（標籤對應 IMPL-PLAN 工作項目） |
 | Claude 子代理範本 | `docs/claude-agents/*.md` | 複製到 `~/.claude/agents/` 使用(§10.9) |
@@ -237,6 +237,8 @@ GigaNexus 由多個獨立 repo 組成(Gateway、員工入口網、IT 管理系�
 | `RustIt` | 端點管理(2026-10-01 取代原規劃的 Go `giga-endpoint` 與 C# `giga-agent-watchdog`):Endpoint Server 於 2026-10-06 改為 Node.js〔`ItAgentBack/`,資料存 SQL Server `giganexus_It_Agent` + MongoDB + Redis〕,Rust 只做端點〔`RustAgent/`:Agent 與 Watchdog(Windows 服務)、托盤程式〕;Agent 以 HTTPS 回報、WebSocket 接收指令([docs/ENDPOINT-AGENT-GUIDE.md](docs/ENDPOINT-AGENT-GUIDE.md)) | `endpoint-api`(51240)、`endpoint-agent`(51241,HTTPS / WebSocket);Agent 經 `:9443` | W6 負責人 | `../RustIt/AGENT.md`、`../RustIt/docs/PROJECT-MAP.md` |
 | `NetOps` | 資訊網通管理系統:PA-560 防火牆 log、AD 事件、AI 問答、網通知識庫;已接入 Gateway 測試區(舊版仍在 IIS);規劃 PA 即時監控(Python `netops-pa` + Redis) | SPA `/netops/`;`netops-api`(51292,`/api/netops/*` 經 BFF);`netops-pa` log 接收 51293(HTTP)、51294(Syslog),不經 Gateway | NetOps 負責人 | `../NetOps/AGENT.md`、`../NetOps/docs/ARCHITECTURE.md` |
 
+| `giga-MES` | 製造執行系統(規劃中,2026-11-25 建立):舊 `wei_web` 儲能膠 MES 轉移,行為照抄、資料表重建並轉移舊資料(批號、儲能 / 改質站點、IPQC / FQC / IQC 判定、重工、留樣、總表匯出、I-MR 管制圖) | SPA `/mes/`;`mes-api`(51210,`/api/mes/*` 經 BFF);資料庫 `giganexus_mes`(schema `mes`) | MES 負責人 | `../giga-MES/AGENT.md`、`../giga-MES/docs/MIGRATION-PLAN.md` |
+
 新增 repo 時,先向 Gateway 負責人登記 port、服務代碼、系統代碼與 SPA 子路徑(BACKEND-GUIDE §3.3、PRD §7.2.1),再把資料夾名稱加到上表。
 
 ### 10.3 相依關係
@@ -248,6 +250,7 @@ GigaNexus 由多個獨立 repo 組成(Gateway、員工入口網、IT 管理系�
 | RustIt(`ItAgentBack` Endpoint Server / `RustAgent` Agent、Watchdog) | `:9443` 通道(HTTPS / WebSocket)、BFF 路由註冊、內部 Token(`docs/ENDPOINT-AGENT-GUIDE.md`) | 被 IT 管理系統經 BFF 呼叫;Agent 與 Watchdog、托盤以本機具名管道溝通 |
 | giga-file-service(規劃中) | BFF 路由 `/api/file/*`、內部 Token、自動註冊;Nginx `location = /api/file/files` 上傳直送(2026-10-08 實作,31m 只套該 location;BFF `/_auth/verify` 補驗 CSRF)、相容路由 `/api/file/compat/*` 內網白名單、CORS(皆待實作時另行同意,`giga-file-service/docs/DEPLOYMENT.md` §4) | 畫面在 GigaItApp「Gateway 管理 › 檔案管理」(權限節點 F3 登記);唯讀讀取 BPM NaNa / 5144、166 PortalSolar |
 | NetOps(規劃中) | Nginx `/netops/`(SPA 發佈到 `gw_www/netops`);BFF `/api/auth/*`、`/api/netops/*` → `netops-api`(內部 Token、自動註冊);AI 問答與即時監控的 SSE 需經 BFF 與 Nginx 實測(`NetOps/docs/IMPL-PLAN.md` S0) | 權限在 GigaItApp 設定;監控送 giga-observe;資料來源 FTP、AI 主機(10.10.130.46)、Qdrant 由 `netops-api` 直連,PA-560 由 `netops-pa` 直連(非平台系統) |
+| giga-MES(規劃中) | Nginx `/mes/`(SPA 發佈到 `gw_www/mes`);BFF `/api/auth/*`、`/api/mes/*` → `mes-api`(內部 Token、自動註冊);異常通知經 `/api/notify/send`(API Key,`notify.message.send`);Excel 匯出走工作模式,不延長逾時 | 權限節點在 GigaItApp 設定(前端 `deploy/gateway-rbac.yaml`);監控送 giga-observe;舊資料只在轉移時唯讀讀取 `WebAppDb` 複本,不直連其他系統 |
 | 其他系統 | SPA 子路徑、BFF 路由、內部 Token(FRONTEND-GUIDE、BACKEND-GUIDE) | **一律經 BFF** 呼叫其他系統(§10.4) |
 
 - **Gateway 的 `docs/` 是上位規範**。各 repo 自己的文件與之不一致時,先指出差異,不要自行決定以哪一邊為準。
@@ -295,6 +298,8 @@ GigaNexus 由多個獨立 repo 組成(Gateway、員工入口網、IT 管理系�
 - repo 根目錄有 `.codegraph/`(CodeGraph 索引)時,找檔案、符號、呼叫關係與修改的影響範圍**先用 CodeGraph**:Claude Code 用 MCP 工具 `codegraph_explore`;其他 AI 或人在 repo 根目錄執行 `codegraph explore "<符號名稱或問題>"`。
 - CodeGraph 找不到(剛新增尚未索引的檔案、設定檔與文件不在索引內),或要看目錄職責與「要改 X → 看哪裡」時,再看 `docs/PROJECT-MAP.md`。
 - 沒有 `.codegraph/` 時直接看專案地圖;是否建立索引由使用者決定。`.codegraph/` 是本機索引,不進版控(列在 `.gitignore`)。
+- graphify 知識圖只用在 NetOps(專案大、文件多,用法見 `NetOps/AGENT.md`);其他專案以 CodeGraph + 專案地圖為準,不另建圖。
+- **文件封存**:當下需求寫的一次性文件(測試 / 驗收報告、審查紀錄、給 Gemini 的提示詞與畫面交接),在該項工作驗收完成後;以及已完成、已取消或已被取代的計畫 / 設計文件,用 `git mv` 搬到 `docs/archive/`(保留原子目錄,例如 `docs/archive/test-reports/`),並把其他文件指向它的連結改成新路徑。規格與現況文件(PRD、ARCHITECTURE、API、DATABASE、DEPLOYMENT、PROJECT-MAP、各 GUIDE、RUNBOOK、HANDOFF、Gherkin、ADR、DevelopmentProcess 修改紀錄)不封存,直接更新內容。
 
 #### 10.7.1 專案地圖(`docs/PROJECT-MAP.md`)
 
@@ -335,45 +340,33 @@ GigaNexus 由多個獨立 repo 組成(Gateway、員工入口網、IT 管理系�
 
 所有專案共用;各 repo 的 AGENT.md 收錄同一份內容,有出入時以本節為準。
 
-**Claude** 負責前後端,著重在邏輯、框架、架構規劃與寫計畫:後端全部、前端的邏輯層、測試、技術文件。**Gemini** 負責前端的頁面與元件、寫需求企劃,以及執行測試、撰寫測試報告。Gemini 開始動手前,先確認工作在下表 Gemini 欄是 ✅。
+Claude 與 Gemini **都可以**做所有工作:規劃與技術文件、需求企劃、後端、前端(邏輯與畫面)、測試、CI/CD、容器與部署設定、資料庫 schema / migration。不以工作類型限制哪一方能做;需求方 2026-11-19 決定,改由互相審查達到監督。
 
-| 工作 | Claude | Gemini |
-| --- | --- | --- |
-| 後端程式(API、業務邏輯、權限、資料存取、排程、修 bug、重構) | ✅ | ❌ |
-| 前端邏輯層:`composables/`(狀態與邏輯)、`api/`(HTTP)、store、路由與路由守衛、權限判斷、`@giganexus/*` 共用套件 | ✅ | ❌ |
-| 前端頁面與元件:`pages/`、`components/` / `ui/` 的畫面組合、版面、樣式、互動、文案、mock / 假資料 | ✅ | ✅ |
-| 架構與框架:新模組、目錄慣例、選用套件、共用元件與 composable 的介面設計 | ✅ | ❌ |
-| 寫計畫與技術文件:`ARCHITECTURE.md`、`IMPL-PLAN.md`、`HANDOFF.md`、`PROJECT-MAP.md`、`AGENT.md`、`README.md`、架構 JSON、修正紀錄 | ✅ | ❌ |
-| 寫需求企劃:`docs/PRD.md`、功能企劃、`docs/Gherkin/*.feature` 驗收場景 | ✅ | ✅ |
-| 後端測試、前端邏輯層測試、整合 / E2E 測試、測試用 fixture 的邏輯 | ✅ | ❌ |
-| 前端元件測試(Gemini 負責的頁面 / 元件) | ✅ | ✅ |
-| 執行測試(既有的 `npm test`、`test:int`、E2E、`cargo test` 等)並撰寫測試報告 | ✅ | ✅ |
-| CI/CD 與容器、部署設定 | ✅ | ❌ **禁止** |
+**互相審查由需求方決定**:不是固定流程;需求方會指定由另一個 AI 審查(例如 Claude 寫完手冊,交給 Gemini 看有沒有要改進;Gemini 寫完程式,請 Claude 審查)。被指定審查時:
 
-**Gemini 寫前端頁面與元件**:
+- 意見寫在 MR 評論或 `docs/reviews/YYYY-MM-DD-<主題>.md`。
+- 只提出問題與建議,不直接改對方的分支(除非需求方指示)。
+- 雙方意見不同時,列出各自理由,交需求方決定。
 
-- 資料與狀態一律用既有的 `composables/`、`api/`;頁面不直接 `fetch`、不自己寫權限判斷(§10.7.2)。需要新的 API 呼叫、狀態、權限代碼或路由時,寫在 MR 說明交給 Claude。
-- 權限代碼、路由、錯誤代碼以 Gateway `docs/` 為準,不自創。
-- 新增頁面或元件時,可在 `docs/PROJECT-MAP.md` 補上該頁面 / 元件那一行;其他段落由 Claude 維護。
-
-**Gemini 寫需求企劃**:只描述需求、畫面與驗收行為。API 介面、權限代碼、錯誤代碼、資料表屬技術設計,企劃中需要時列為「待決事項」交給 Claude,不直接定案。
-
-**Gemini 禁止修改**(即使只改一行):
+**敏感變更:合併前必須有另一個 AI 的審查紀錄**,MR 描述寫明審查者與紀錄位置:
 
 - CI/CD:`.gitlab-ci.yml`、`ci-templates/`、Runner 設定。
-- 容器與部署:`Dockerfile*`、`docker-compose*`、`.dockerignore`、`deploy/`、`nginx/`、部署腳本、`.env*`、`Web.config` / 發佈設定。
-- 相依與建置設定:`package.json`(含 scripts)、lock 檔、`Cargo.toml`、`tsconfig*.json`、`vite.config.*`。
+- 容器與部署:`Dockerfile*`、`docker-compose*`、`deploy/`、`nginx/`、部署腳本、`.env*` 範本。
 - 資料庫:schema、migration、seed。
-- 後端程式與前端邏輯層(見上表)。
-- 測試:只能新增 / 修改自己負責頁面的元件測試。測試失敗時**不得**為了讓測試通過而修改測試或程式、跳過測試、調整門檻;把失敗寫進報告,交給 Claude 處理。
+- 權限設定:`gateway-rbac.yaml` 等。
 
-**測試報告**(Gemini 執行測試後必寫):
+**兩個 AI 都適用**:
 
-- 位置:該 repo 的 `docs/test-reports/YYYY-MM-DD-<主題>.md`。
-- 內容:1. 環境(分支 / commit、部署區、執行的指令)2. 結果(通過 / 失敗 / 略過數量)3. 失敗項目(測試名稱、錯誤訊息摘錄)4. **可能問題**:推測原因、相關檔案與行號、重現步驟、影響範圍 5. 建議交給 Claude 處理的項目。
+- 權限代碼、路由、錯誤代碼以 Gateway `docs/` 為準,不自創。
+- 機密(密碼、金鑰、Token)不寫進程式碼、文件、MR 或對話,依本檔既有機密規則處理。
+- 不推 `develop` / `main`、不 force push,只推工作分支,由 Maintainer 經 MR 合併。
+- 測試失敗時,不得為了讓測試通過而刪除或放寬測試、跳過測試、調整門檻;修正程式本身的錯誤可以。無法修正時把失敗寫進報告,說明原因與建議。
+
+**測試報告**(執行測試的一方都要寫):
+
+- 位置:`docs/test-reports/YYYY-MM-DD-<主題>.md`。
+- 內容:1. 環境(分支 / commit、部署區、執行的指令)2. 結果(通過 / 失敗 / 略過數量)3. 失敗項目(測試名稱、錯誤訊息摘錄)4. **可能問題**:推測原因、相關檔案與行號、重現步驟、影響範圍 5. 建議的處理項目。
 - 測試全部通過也要寫,並列出觀察到的潛在風險(警告訊息、偶發失敗、執行過慢等)。
-
-**判斷不了屬於頁面 / 元件還是邏輯時,一律視為邏輯**:不動程式,寫進 MR 說明或報告交給 Claude。
 
 ### 10.9 Claude 子代理(Subagents)
 

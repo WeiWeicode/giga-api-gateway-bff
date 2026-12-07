@@ -70,6 +70,8 @@ flowchart LR
 | 51280–51289 | BI / 報表 |
 | 51290–51300 | 未分配(新系統申請) |
 
+> 下文範例中的 `go-mes` 是通用寫法示意,實際 MES 服務代碼為 `mes-api`(§3.3)。
+
 > 一個系統的服務超過 10 個時,向 Gateway 負責人申請 51290 之後的區段。
 
 ### 3.3 分配紀錄
@@ -79,12 +81,13 @@ flowchart LR
 | Port | 系統 | 服務代碼(`upstream.code`) | 協定 | 負責人 | 狀態 |
 | --- | --- | --- | --- | --- | --- |
 | 51201 | Gateway 平台 | `node-sample`(Node.js 後端樣本,`samples/node-backend`) | HTTP | Gateway 負責人 | 範例 |
-| 51210 | MES | `go-mes` | HTTP | MES 負責人 | 規劃中 |
+| 51210 | MES | `mes-api`(giga-MES,Node.js;系統代碼 `mes`,SPA `/mes/`,API `/api/mes/*`;2026-11-25 由原規劃的 Go `go-mes` 改為 Node.js `mes-api`,giga-MES `docs/MIGRATION-PLAN.md` §13 Q1) | HTTP | MES 負責人 | 規劃中 |
 | 51240 | Endpoint | `endpoint-api`(RustIt `ItAgentBack` 管理 API,系統代碼 `endpoint`,API `/api/endpoint/*`;軟體安裝檔上傳 `POST /api/endpoint/software/uploads` 經 Nginx `auth_request` 直送,單檔 4 GB) | HTTP | W6 負責人 | 測試區 |
 | 51291 | IT 管理系統 | `itapp-api`(GigaItApp,SPA `/it/`;目前 API `/it/api/*` 由 Nginx 直接轉入、不經 BFF 路由表,**規劃改為系統代碼 `it`、`/api/it/*` 經 BFF**,PRD §7.2.1 v0.7) | HTTP | IT 管理系統負責人 | 測試區 |
 | 51292 | NetOps | `netops-api`(NetOps,系統代碼 `netops`,SPA `/netops/`,API `/api/netops/*`) | HTTP | NetOps 負責人 | 測試區、正式區(2026-11-16) |
 | 51293 | NetOps | `netops-pa` Log 接收(HTTP Log Forwarding,PA-560 威脅 / URL 等 log;**不是 Gateway 上游**,只供 PA-560 連入,`NetOps/docs/PA-LIVE-PLAN.md`) | HTTP(S) | NetOps 負責人 | 規劃中 |
 | 51294 | NetOps | `netops-pa` Log 接收(Syslog,PA-560 TRAFFIC log;**不是 Gateway 上游**,只供 PA-560 連入) | Syslog TCP / TLS | NetOps 負責人 | 規劃中 |
+| 51295 | NetOps | `netops-ad-receiver` AD 事件接收(DC 上的 AD Agent 以 HTTP POST `/ad/v1/logs`、`/ad/v1/heartbeat` 回傳;**不是 Gateway 上游**,只供 DC 連入;每台 DC 一把 Token,來源限制寫在主機 Windows 防火牆,`NetOps/docs/AD-AGENT-PLAN.md` §4.1、ARCHITECTURE D49) | HTTP | NetOps 負責人 | 規劃中 |
 | 51241 | Endpoint | `endpoint-agent`(Agent 通道,Nginx `:9443` 轉入;2026-10-01 由 `endpoint-grpc` 改名;RustIt `ItAgentBack`,容器 `endpoint-server`) | HTTPS / WebSocket(TLS) | W6 負責人 | 測試區 |
 | 51271 | 員工入口網 | `portal-api`(giga-Portal,系統代碼 `portal`,API `/api/portal/*`;取代本機模擬 `portal-svc` 51270) | HTTP | 入口網負責人 | 規劃中 |
 | 51272 | 附件服務 | `file-api`(giga-file-service,系統代碼 `file`,API `/api/file/*`;上傳 `POST /api/file/files` 經 Nginx `auth_request` 直送,單檔 30 MB;資料表在 `giganexus_gw` schema `file_svc`) | HTTP | 附件服務負責人 | 測試區 |
@@ -512,7 +515,7 @@ flowchart LR
 
 ## 11. API 監控(giga-observe)
 
-> 規劃與決策見 [MONITORING-PLAN.md](MONITORING-PLAN.md)。畫面在 GigaItApp「API Gateway 管理 › 架構觀測」;資料存在 giga-observe(測試區、正式區各一套,不可跨區送)。
+> 規劃與決策見 [MONITORING-PLAN.md](archive/MONITORING-PLAN.md)。畫面在 GigaItApp「API Gateway 管理 › 架構觀測」;資料存在 giga-observe(測試區、正式區各一套,不可跨區送)。
 
 ### 11.1 一鍵接入(Node.js / Fastify)
 

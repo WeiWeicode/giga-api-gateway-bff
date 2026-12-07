@@ -8,6 +8,7 @@
 > 資料庫:公司現有 **Microsoft SQL Server 2012 Standard 版**(版本號 `11.00.2100` = 2012 RTM,未套用 Service Pack)。
 > 資料庫位置:**已決定**於同一台 SQL Server 上建立**獨立資料庫 `giganexus_gw`**,資料表置於 **schema `gw`**;備份、權限、生命週期與主庫 `heatco_db` 分開(見 [PRD.md](PRD.md) §14.2 Q2)。BFF 使用專屬登入帳號,僅能存取 `giganexus_gw`。
 > 共用:附件服務(`giga-file-service`)的少量資料表放在同一個資料庫的**獨立 schema `file_svc`**(2026-10-08 決定,不另建資料庫);該服務使用自有帳號、只授權 `file_svc`,migration 紀錄表也放在 `file_svc`,**不使用 `drizzle` schema**(`reset-test-db` 會清空 `gw` 與 `drizzle`)。規格見 `giga-file-service/docs/DATABASE.md` §0.2;BFF 不讀寫 `file_svc`。
+> 共用:資訊網通管理系統(`NetOps`)的事件單、每日統計與管理報告資料表放在同一個資料庫的**獨立 schema `netops`**(2026-12-04 決定,ARCHITECTURE D51,不另建資料庫);該服務使用自有帳號(`netops_app` / `netops_migrate`,正式庫獨立為 `netops_prod_app` / `netops_prod_migrate`)、只授權 `netops`,migration 紀錄表放在 `netops.__netops_migrations`,**不使用 `drizzle` schema**。規格見 `NetOps/docs/DATABASE.md` §0.2;BFF 不讀寫 `netops`。
 > 存取層:BFF 以 **Drizzle ORM** 存取 SQL Server,並負責把設定同步到 Redis(見 §7)。
 > 外部人員資料來源(唯讀):**BPM**(另一台 SQL Server 2019 Standard)與 **`[LOS].[dbo].[EmployeeInfo]`**(與 `giganexus_gw` 同一台 SQL Server 2012),同步進 `gw.user`(見 §8)。
 > 共通欄位(下表以「★共通」表示):`created_at DATETIME2(3)`、`created_by NVARCHAR(64)`、`updated_at DATETIME2(3)`、`updated_by NVARCHAR(64)`、`row_ver ROWVERSION`(樂觀鎖,管理介面同時編輯時防覆蓋)。
@@ -412,7 +413,7 @@ sequenceDiagram
 
 | 來源 | 主機 / 版本 | 讀取對象 | 帳號權限 | 連線加密 | 角色 |
 | --- | --- | --- | --- | --- | --- |
-| **BPM** | 獨立主機,**SQL Server 2019 Standard**(`15.0.2160.4`,RTM-GDR) | EFGP 組織資料表(`Users`、`Functions`、`OrganizationUnit`、`Organization`、`FunctionDefinition`、`FunctionLevel`),建議包成唯讀 view([REFERENCES.md](REFERENCES.md) §1.2) | 唯讀,僅 SELECT 指定 view / 表 | **`encrypt: true`**(2019 支援 TLS 1.2);BPM 憑證若非企業 CA 簽發,加 `trustServerCertificate: true`。既有 GeneralBackend 目前以不加密連線,Gateway 改為加密 | **主要來源** |
+| **BPM** | 獨立主機,**SQL Server 2019 Standard**(`15.0.2160.4`,RTM-GDR) | EFGP 組織資料表(`Users`、`Functions`、`OrganizationUnit`、`Organization`、`FunctionDefinition`、`FunctionLevel`),建議包成唯讀 view([REFERENCES.md](archive/REFERENCES.md) §1.2) | 唯讀,僅 SELECT 指定 view / 表 | **`encrypt: true`**(2019 支援 TLS 1.2);BPM 憑證若非企業 CA 簽發,加 `trustServerCertificate: true`。既有 GeneralBackend 目前以不加密連線,Gateway 改為加密 | **主要來源** |
 | **LOS** | 與 `giganexus_gw` 同一台 **SQL Server 2012** | `[LOS].[dbo].[EmployeeInfo]`(含兼任帳號 `IsVUser = 1`);建議 DBA 提供**排除個資欄位**的唯讀 view | 唯讀,僅 SELECT 該 view | `encrypt: false`(同 §0 決策) | 補充來源 |
 | **舊單一入口** | 與 LOS 同一台 **SQL Server 2012** | `[PortalSolar].[dbo].[LoginData]`,只在舊帳號首次登入時讀取(§9) | 唯讀,僅 SELECT 指定 view | `encrypt: false`(同 §0 決策) | 帳號遷移 |
 
@@ -425,7 +426,7 @@ sequenceDiagram
 - **對應鍵**:工號(BPM `Users.id` = LOS `UserID` = AD `sAMAccountName`)。比對前一律去除空白並轉大寫。
 - **合併規則**:同一欄位 **BPM 有值用 BPM,否則用 LOS,兩者皆無才用 AD**。
 - 兩個來源都查無此工號(外包、服務帳號):仍可登入,`profile_source = ad_only`,部門為 NULL。
-- 欄位對應(BPM 依 GeneralBackend 已驗證的 EFGP 查詢,見 [REFERENCES.md](REFERENCES.md) §1.2;LOS 依 `EmployeeInfo` 欄位,PRD Q9 已決定):
+- 欄位對應(BPM 依 GeneralBackend 已驗證的 EFGP 查詢,見 [REFERENCES.md](archive/REFERENCES.md) §1.2;LOS 依 `EmployeeInfo` 欄位,PRD Q9 已決定):
 
 | `gw.user` 欄位 | BPM(主) | LOS `EmployeeInfo`(補充) | AD(最後) |
 | --- | --- | --- | --- |

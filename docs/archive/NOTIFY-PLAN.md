@@ -1,7 +1,7 @@
 # GigaNexus — 通知與公告計畫
 
 > **時程以 NexusPlan 甘特圖為準**,本文不列日期。
-> 相關文件:[PRD.md](PRD.md) §7.4、§8.5、[DATABASE.md](DATABASE.md) §4、[BACKEND-GUIDE.md](BACKEND-GUIDE.md) §4.3、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md) §7.5、[ENDPOINT-AGENT-GUIDE.md](ENDPOINT-AGENT-GUIDE.md) §5.6;RustIt `docs/PRD.md` §4.2(公告)、`docs/contracts/ws-envelope.schema.json`;GigaItApp `docs/UI-GUIDE.md`。
+> 相關文件:[PRD.md](../PRD.md) §7.4、§8.5、[DATABASE.md](../DATABASE.md) §4、[BACKEND-GUIDE.md](../BACKEND-GUIDE.md) §4.3、[FRONTEND-GUIDE.md](../FRONTEND-GUIDE.md) §7.5、[ENDPOINT-AGENT-GUIDE.md](../ENDPOINT-AGENT-GUIDE.md) §5.6;RustIt `docs/PRD.md` §4.2(公告)、`docs/contracts/ws-envelope.schema.json`;GigaItApp `docs/UI-GUIDE.md`。
 
 ---
 

@@ -71,11 +71,11 @@ giga-api-gateway-bff/
 
 | 項目 | 說明 | 處理方式 |
 | --- | --- | --- |
-| Drizzle MSSQL 支援仍為 Beta | Drizzle 對 MSSQL 的支援目前在 v1 Beta / RC 階段(`drizzle-orm@rc`、`drizzle-kit@rc`),官方文件**未載明最低支援的 SQL Server 版本** | W3-1 以 SQL Server 2012 做 PoC:schema 定義、CRUD、交易、`OFFSET … FETCH` 分頁、`ROWVERSION` 樂觀鎖、drizzle-kit generate / migrate;`package.json` **鎖定確切版本**,升版須重跑 PoC。**備案(已決定,依序)**:① PoC 未通過改用 **Kysely**(MSSQL 方言,同為 tedious 驅動),migration 改為手寫 SQL;② Kysely 也無法在 2012 上使用時,**走第三條路:沿用 GeneralBackend 已在 2012 正式環境驗證的 Sequelize 6 + mssql/tedious**(連線設定見 [REFERENCES.md](REFERENCES.md) §1.1),migration 以 Umzug 執行手寫 SQL。因同步邏輯集中在 `db/sync/`、查詢集中在各模組 repository,替換範圍可控 |
+| Drizzle MSSQL 支援仍為 Beta | Drizzle 對 MSSQL 的支援目前在 v1 Beta / RC 階段(`drizzle-orm@rc`、`drizzle-kit@rc`),官方文件**未載明最低支援的 SQL Server 版本** | W3-1 以 SQL Server 2012 做 PoC:schema 定義、CRUD、交易、`OFFSET … FETCH` 分頁、`ROWVERSION` 樂觀鎖、drizzle-kit generate / migrate;`package.json` **鎖定確切版本**,升版須重跑 PoC。**備案(已決定,依序)**:① PoC 未通過改用 **Kysely**(MSSQL 方言,同為 tedious 驅動),migration 改為手寫 SQL;② Kysely 也無法在 2012 上使用時,**走第三條路:沿用 GeneralBackend 已在 2012 正式環境驗證的 Sequelize 6 + mssql/tedious**(連線設定見 [REFERENCES.md](archive/REFERENCES.md) §1.1),migration 以 Umzug 執行手寫 SQL。因同步邏輯集中在 `db/sync/`、查詢集中在各模組 repository,替換範圍可控 |
 | TLS 1.2 不相容 | SQL Server 2012 RTM 不支援 TLS 1.2;Node.js 22 預設最低 TLS 1.2,加密連線會握手失敗 | **已決定:內網不加密**(`encrypt: false`),已取得主管與工程師同意,2026-09-24。補償控制:① 主機防火牆僅允許 BFF / worker 主機連 1433;② BFF 使用專屬 SQL 登入帳號,只授權 `giganexus_gw`,稽核表僅 INSERT/SELECT;③ 帳密存 Docker secret 並定期更換;④ 敏感值(API Key、Refresh Token)在資料庫只存雜湊。日後 DBA 升級至 SP4 以上時改回 `encrypt: true` |
 | 產品已停止支援 | SQL Server 2012 延伸支援已於 2022-07-12 結束,不再有安全性更新 | 列入 PRD 風險;`gw` 資料表只使用 2012 支援的功能(見 [DATABASE.md](DATABASE.md) §0),未來升級 SQL Server 時可直接遷移 |
 | 連線池 | Drizzle 使用 `mssql` 連線池;共連 4 個資料庫(`giganexus_gw`、LOS、BPM、PortalSolar) | `giganexus_gw`:每個 BFF 實例 max 10;LOS / BPM / PortalSolar:每實例 max 3(只供登入補查與舊帳號遷移),worker 另設。`/readyz` 只檢查 `giganexus_gw`,LOS / BPM 停機不影響服務就緒,只發告警 |
-| 已驗證的參考實作 | GeneralBackend 已在正式環境以 tedious + `encrypt: false` 連線 SQL Server 2012、以 mssql 查詢 BPM | PoC 以其連線參數為基準;不沿用其每次請求建立連線的寫法(見 [REFERENCES.md](REFERENCES.md) §1.4) |
+| 已驗證的參考實作 | GeneralBackend 已在正式環境以 tedious + `encrypt: false` 連線 SQL Server 2012、以 mssql 查詢 BPM | PoC 以其連線參數為基準;不沿用其每次請求建立連線的寫法(見 [REFERENCES.md](archive/REFERENCES.md) §1.4) |
 | 外部資料庫帳號 | LOS、BPM、PortalSolar 由其他系統擁有 | 各申請一個**唯讀**登入帳號,只授權指定 view / 表;BPM 連線 `encrypt: true`;兩者皆存 Docker secret |
 
 ### 4.1 Drizzle PoC 紀錄(W3-1.1)

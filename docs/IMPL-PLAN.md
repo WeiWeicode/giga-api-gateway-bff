@@ -1,7 +1,7 @@
 # GigaNexus Gateway — 實作計畫
 
 > 依據 [PRD.md](PRD.md) **v0.11** §13,將 W3 MVP 與第二階段拆解為可執行的工作項目、交付物與驗收條件。**時程以 NexusPlan 甘特圖為準**,本文不列日期。
-> 相關文件:[ARCHITECTURE.md](ARCHITECTURE.md)、[DATABASE.md](DATABASE.md)、[TECH-STACK.md](TECH-STACK.md)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)、[BACKEND-GUIDE.md](BACKEND-GUIDE.md)、[DEPLOYMENT.md](DEPLOYMENT.md)、[REFERENCES.md](REFERENCES.md)。
+> 相關文件:[ARCHITECTURE.md](ARCHITECTURE.md)、[DATABASE.md](DATABASE.md)、[TECH-STACK.md](TECH-STACK.md)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)、[BACKEND-GUIDE.md](BACKEND-GUIDE.md)、[DEPLOYMENT.md](DEPLOYMENT.md)、[REFERENCES.md](archive/REFERENCES.md)。
 
 ---
 
@@ -76,7 +76,7 @@
 | P-09 | SMTP 中繼帳號(Exchange) | IT | 主機、帳號、寄件人位址(✅ 2026-10-01:中繼 `10.10.130.69:25`,不需帳密) | W3-5 |
 | P-10 | ~~LINE 官方帳號申請~~ | — | **暫緩**:本階段不開發 LINE 通知(PRD Q7) | — |
 | P-11 | 主機 2(測試區)、主機 3(正式區)的 Docker 與 GitLab Runner、Registry `:5050` 登入、開機自動恢復、Port 80 / 443 / 9443 未被佔用([DEPLOYMENT.md](DEPLOYMENT.md) §6–§7)。**主機 2 已完成**(WSL2 Docker Engine + Runner,2026-09-30);主機 3 目前為 Docker Desktop,**2026-12 改為 Docker Engine 並註冊 `prod-deploy` Runner** | IT / W1 | 兩台主機可由 Pipeline 部署 Compose | 正式區 |
-| P-12 | LOS、BPM **唯讀帳號**與欄位對應(PRD Q9) | DBA、BPM 負責人 | 兩個唯讀登入帳號;BPM 依 GeneralBackend 的 EFGP 查詢建立唯讀 view([REFERENCES.md](REFERENCES.md) §1.2);LOS `EmployeeInfo` 欄位說明(2026-10-01:LOS、BPM `vw_gn_employee` 已可讀;部門樹 `OrganizationUnit` / `Organization` 已授權唯讀並同步) | W3-4 |
+| P-12 | LOS、BPM **唯讀帳號**與欄位對應(PRD Q9) | DBA、BPM 負責人 | 兩個唯讀登入帳號;BPM 依 GeneralBackend 的 EFGP 查詢建立唯讀 view([REFERENCES.md](archive/REFERENCES.md) §1.2);LOS `EmployeeInfo` 欄位說明(2026-10-01:LOS、BPM `vw_gn_employee` 已可讀;部門樹 `OrganizationUnit` / `Organization` 已授權唯讀並同步) | W3-4 |
 | P-13 | 防火牆:BFF / worker 主機 → BPM 主機(SQL Server 2019)1433 | 網管 | 防火牆規則;BPM 伺服器憑證的 CA(加密連線用) | W3-4 |
 | P-14 | 防火牆:Gateway `:443` 開放使用者網段;`:9443` 只開放端點(Agent)網段 | 網管 | 防火牆規則 | W3-2、W3-3 |
 | P-15 | 舊單一入口:`PortalSolar.LoginData` 唯讀 view(不含 `EName`)與帳號;以**現行系統**建立 2–3 組測試帳號(參考原始碼為兩三年前的備份,PRD Q18、Q22);演算法常數存入 Docker secret | 提案人、DBA、IT | 唯讀帳號、測試帳號、secret | W3-4 |
@@ -103,7 +103,7 @@
 
 **PoC 檢查表(M0 判定):**
 
-- [ ] 以 `mssql`(`encrypt: false`)連上 SQL Server 2012 RTM(連線參數以 GeneralBackend 為基準,[REFERENCES.md](REFERENCES.md) §1.1)
+- [ ] 以 `mssql`(`encrypt: false`)連上 SQL Server 2012 RTM(連線參數以 GeneralBackend 為基準,[REFERENCES.md](archive/REFERENCES.md) §1.1)
 - [ ] schema `gw` 下的資料表定義、INT IDENTITY、`DATETIME2(3)`、`NVARCHAR(MAX)`、`UNIQUEIDENTIFIER`、`ROWVERSION`
 - [ ] `drizzle-kit generate` 產出的 SQL 可在 2012 執行(無 `CREATE OR ALTER`、`DROP … IF EXISTS` 等語法),或可經少量手動修改後執行
 - [ ] 篩選唯一索引(`WHERE status <> 'disabled'`)可定義或以手寫 migration 補上
@@ -154,7 +154,7 @@
 | # | 工作項目 | 文件 | 交付物 |
 | --- | --- | --- | --- |
 | W3-4.1 | Plugins:`db`(Drizzle + mssql 連線池)、`redis`(ioredis)、`metrics`、請求 ID、pino 日誌 | [TECH-STACK.md](TECH-STACK.md) §2 | `bff/src/plugins/*` |
-| W3-4.2 | LDAP:**多網域設定**(PRD Q11)、服務帳號 bind → 搜尋 → 使用者 bind → 巢狀群組查詢;三種帳號格式與「碩禾 → 碩禾_新」嘗試順序;錯誤代碼 | PRD §8.2.1、[REFERENCES.md](REFERENCES.md) §1.3 | `modules/auth/ldap.ts` |
+| W3-4.2 | LDAP:**多網域設定**(PRD Q11)、服務帳號 bind → 搜尋 → 使用者 bind → 巢狀群組查詢;三種帳號格式與「碩禾 → 碩禾_新」嘗試順序;錯誤代碼 | PRD §8.2.1、[REFERENCES.md](archive/REFERENCES.md) §1.3 | `modules/auth/ldap.ts` |
 | W3-4.3 | 登入失敗限流(帳號 + IP) | PRD §8.2.1 | 2026-10-01 暫停(PRD v0.10) |
 | W3-4.4 | JWT(ES256、`kid` 輪替)、`gn_at` / `gn_rt` / `gn_csrf` Cookie、CSRF 檢查;「記住我」7 天(僅公司內網來源 IP) | PRD §8.2.2 | |
 | W3-4.5 | Refresh Token Rotation + 重用偵測;登出(RT 家族刪除、`jti` 黑名單) | PRD §8.2.2 | |

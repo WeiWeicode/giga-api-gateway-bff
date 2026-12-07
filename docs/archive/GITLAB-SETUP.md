@@ -1,6 +1,6 @@
 # 公司 GitLab 與 GitLab Runner 架設手冊
 
-> 建立日期 2026-09-29。對應 [DEPLOYMENT.md](DEPLOYMENT.md) §1 主機規劃:**主機 1(Ubuntu)= GitLab + Container Registry `:5050`**;**主機 2(Windows + WSL2 內的 Docker Engine,不用 Docker Desktop)= 測試區 + Runner `windows-runner`**;主機 3(正式區,Runner `prod-deploy` Protected)之後比照主機 2。
+> 建立日期 2026-09-29。對應 [DEPLOYMENT.md](../DEPLOYMENT.md) §1 主機規劃:**主機 1(Ubuntu)= GitLab + Container Registry `:5050`**;**主機 2(Windows + WSL2 內的 Docker Engine,不用 Docker Desktop)= 測試區 + Runner `windows-runner`**;主機 3(正式區,Runner `prod-deploy` Protected)之後比照主機 2。
 > 架設完成後,測試區改走 CI(DEPLOYMENT.md §2–§3),不再依 [TEST-DEPLOY-RUNBOOK.md](TEST-DEPLOY-RUNBOOK.md) 手動部署。
 > 標示 **【你執行】** 的步驟涉及密碼、Token 或系統權限,由你本人輸入;其餘可由 Claude 經 SSH 操作。
 

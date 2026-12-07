@@ -1,7 +1,7 @@
 # 公司測試區架設手冊(手動部署,一頁式)
 
 > 適用:**公司 GitLab / CI / Registry 與 AD CS 憑證尚未就緒**時,在**主機 2(B 測試區,Windows + WSL2 內的 Docker Engine,2026-09-29 起不使用 Docker Desktop)**手動架設 Gateway、員工入口網(giga-Portal)與 IT 管理系統(GigaItApp)。
-> CI 就緒後改依 [DEPLOYMENT.md](DEPLOYMENT.md) §2–§3;完整調整清單見 [COMPANY-ENV-PLAN.md](COMPANY-ENV-PLAN.md)。建立日期 2026-09-26。
+> CI 就緒後改依 [DEPLOYMENT.md](../DEPLOYMENT.md) §2–§3;完整調整清單見 [COMPANY-ENV-PLAN.md](COMPANY-ENV-PLAN.md)。建立日期 2026-09-26。
 > 指令一律在 **Git Bash** 執行(Git for Windows 內附)。以下以 `D:/giganexus` 為例,請依實際位置替換;`<主機 IP>` 為主機 2 的 IP。
 
 ---
@@ -20,7 +20,7 @@
 
 ## 1. 先做來源 IP 驗證(5 分鐘,決定能不能上線)
 
-主機 2 已以 Traefik + PROXY protocol 保留來源 IP(2026-10-01,DEPLOYMENT §6.1;新主機以 `deploy/windows-l4/install.ps1` 設定)。新主機依 [DEPLOYMENT.md](DEPLOYMENT.md) §6.1「驗證步驟」確認;若 Nginx 看不到使用者真實 IP,登入限流(每分鐘 5 次)會變成全公司共用,上班時段大量登入失敗;結果記錄到 PRD Q26,**遺失時先別開放給一般使用者**,改依 §6.1 方案處理。
+主機 2 已以 Traefik + PROXY protocol 保留來源 IP(2026-10-01,DEPLOYMENT §6.1;新主機以 `deploy/windows-l4/install.ps1` 設定)。新主機依 [DEPLOYMENT.md](../DEPLOYMENT.md) §6.1「驗證步驟」確認;若 Nginx 看不到使用者真實 IP,登入限流(每分鐘 5 次)會變成全公司共用,上班時段大量登入失敗;結果記錄到 PRD Q26,**遺失時先別開放給一般使用者**,改依 §6.1 方案處理。
 
 ## 2. 取得程式(四個 repo 並排)
 

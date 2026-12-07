@@ -1,6 +1,6 @@
 # GigaNexus Gateway — 部署與 CI/CD
 
-> 對應 PRD 版本:**v0.9**(2026-10-01;主機 Docker 現況:主機 2 已改 WSL2 Docker Engine,主機 3 於 2026-12 改用)。測試區架設紀錄見 [TEST-DEPLOY-RUNBOOK.md](TEST-DEPLOY-RUNBOOK.md)、[COMPANY-ENV-PLAN.md](COMPANY-ENV-PLAN.md) §1。說明測試區 / 正式區主機、GitLab CI/CD 流程,以及 Gateway 各元件(BFF、worker、Nginx、SPA、資料庫 migration)的部署與回滾方式。
+> 對應 PRD 版本:**v0.9**(2026-10-01;主機 Docker 現況:主機 2 已改 WSL2 Docker Engine,主機 3 於 2026-12 改用)。測試區架設紀錄見 [TEST-DEPLOY-RUNBOOK.md](archive/TEST-DEPLOY-RUNBOOK.md)、[COMPANY-ENV-PLAN.md](archive/COMPANY-ENV-PLAN.md) §1。說明測試區 / 正式區主機、GitLab CI/CD 流程,以及 Gateway 各元件(BFF、worker、Nginx、SPA、資料庫 migration)的部署與回滾方式。
 > 下游後端與前端 SPA 專案沿用同一套流程(見 [BACKEND-GUIDE.md](BACKEND-GUIDE.md)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md) §9)。
 
 ---
@@ -189,7 +189,7 @@ GigaItApp 指派角色時有防提權檢查(`bff/src/modules/admin/users.ts`):**
 
 ## 6. Windows 主機與 Docker
 
-**現況(2026-10-01)**:主機 2 已在 WSL2 內安裝 Docker Engine(不使用 Docker Desktop),Runner 在 WSL 內以 shell executor 執行,Windows 以 **Traefik**(L4 轉送 + PROXY protocol,§6.1)將 `<主機 IP>:80 / 443` 轉到 WSL,保留使用者來源 IP(細節見 [COMPANY-ENV-PLAN.md](COMPANY-ENV-PLAN.md) §1、[GITLAB-SETUP.md](GITLAB-SETUP.md) §3)。主機 3 目前為 Docker Desktop,**2026-12 建置正式區時改為與主機 2 相同的做法**。
+**現況(2026-10-01)**:主機 2 已在 WSL2 內安裝 Docker Engine(不使用 Docker Desktop),Runner 在 WSL 內以 shell executor 執行,Windows 以 **Traefik**(L4 轉送 + PROXY protocol,§6.1)將 `<主機 IP>:80 / 443` 轉到 WSL,保留使用者來源 IP(細節見 [COMPANY-ENV-PLAN.md](archive/COMPANY-ENV-PLAN.md) §1、[GITLAB-SETUP.md](archive/GITLAB-SETUP.md) §3)。主機 3 目前為 Docker Desktop,**2026-12 建置正式區時改為與主機 2 相同的做法**。
 
 | 項目 | 說明 / 設定 |
 | --- | --- |
