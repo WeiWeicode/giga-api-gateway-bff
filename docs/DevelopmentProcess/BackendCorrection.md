@@ -2,6 +2,12 @@
 
 > 新紀錄加在最上方;範圍 `bff/`、`nginx/`、`db/`、`deploy/`;格式見 `AGENT.md` §9。
 
+## 2026-12-07 選單管理綁定 API:超級管理員可綁定自己沒有的權限(配合 NetOps 管理報告)
+- 內容:NetOps 節點 `netops.report-page.manage` 要綁 `netops.report.write`,但這個權限只能經由該節點取得、目前沒有人擁有;`apply` 只在節點沒有任何綁定時登記(節點已綁 `netops.ai.use`),GigaItApp 儲存又被防提權檢查擋下(「不可隨附或移除您沒有的權限」),形成死結。需求方決定(2026-12-07)「放寬超級管理員」:`PUT /api/admin/permissions/:code/includes` 在操作人缺少權限時,再以 `resolveRoles` 即時計算有效角色,含 `gw-super-admin` 才放行,稽核 after 加 `bypassEscalation: true`、`bypassed` 清單與 `superAdminSources`(超管身分的取得來源);API Key 操作人(`userId` 為 null)與停用帳號不放寬。`apply` / route-import 的 `ensureIncludes`、角色 / 部門 / 個人授權的防提權檢查都不改。PRD §8.3.4、FRONTEND-GUIDE §7.5.4 補說明。
+- 檔案:`bff/src/modules/admin/roles.ts`、`bff/test/integration/permission-include-bypass.test.ts`、`docs/PRD.md` §8.3.4、`docs/FRONTEND-GUIDE.md` §7.5.4、`docs/reviews/2026-12-07-superadmin-include.md`
+- 審查(Claude 子代理,紀錄 `docs/reviews/2026-12-07-superadmin-include.md`):`code-reviewer` 無 High;`security-auditor` 對本變更無可利用弱點,已依 Low 建議補停用帳號不放寬、稽核記 `superAdminSources`;另列既有問題(指派規則、公司預設角色可設成 `gw-super-admin`,角色權限 PUT 無防提權檢查)另開任務。
+- 驗證:`bff/` 下 `npm run lint`、`typecheck`、`format:check` 通過;`npm test` 230 / 230;`npm run test:int` 52 項 51 過,新增 `permission-include-bypass.test.ts` 7 項全過,失敗 1 項為既有的 `notify-announce-http.test.ts:203`(`compose-options` 的 `depts` 為空,單獨執行同樣失敗,與本變更無關)。未跑 `test:e2e`,未寫入測試區
+
 ## 2026-12-03 gw-super-admin 補 NetOps 新增的 11 個選單 / 按鈕(配合 NetOps AV 上正式區)
 - 內容:`deploy/super-admin-grants.yaml` 補 NetOps WR、SG、PR、TS、AV 新增的 11 個節點(`netops.pa-live.ai`、`netops.segment-page.*`、`netops.pa-policy-page.*`、`netops.pa-signature-page.*`、`netops.ad-insight.read` / `.ai`),和 NetOps `deploy/gateway-rbac.yaml`(develop `5a4cca9`)`netops-admin` 39 項一致;避免正式區指派 `netops-admin` 時防提權檢查擋下(2026-11-16 發生過)。只新增,不改腳本。
 - 檔案:`deploy/super-admin-grants.yaml`
