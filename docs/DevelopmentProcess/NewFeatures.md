@@ -2,6 +2,11 @@
 
 > 新紀錄加在最上方;格式見 `AGENT.md` §9。
 
+## 2026-12-15 文件:登記 NetOps NAS Syslog 接收埠 51296
+- 內容:依需求方同意(NetOps `docs/NAS-SYSLOG-PLAN.md` NQ11、NS-4),BACKEND-GUIDE §3.3 登記 `netops-nas-receiver` port 51296(Syslog TCP / TLS,不是 Gateway 上游,只供 NAS 連入,狀態規劃中);§3.2 的 51290–51300 一列原寫「未分配」,與 §3.3 不符,改註明 51291–51296 已分配。僅文件。
+- 檔案:`docs/BACKEND-GUIDE.md`(§3.2、§3.3)、`docs/DevelopmentProcess/NewFeatures.md`
+- 驗證:文件核對;port 51296 在 §3.3 未被使用
+
 ## 2026-12-04 文件:登記 NetOps 共用資料庫獨立 schema `netops`
 - 內容:配合 NetOps DB-0 / DB-1(ARCHITECTURE D51,MR !222 / !224),於 `docs/DATABASE.md` 開頭加註 `giganexus_gw` 獨立 schema `netops` 屬 NetOps(自有隔離帳號、migration 紀錄表 `netops.__netops_migrations` 不使用 `drizzle` schema,BFF 不讀寫 `netops`)。程式不改。
 - 檔案:`docs/DATABASE.md`、`docs/DevelopmentProcess/NewFeatures.md`
