@@ -22,7 +22,7 @@
 flowchart LR
     B["瀏覽器 / 其他系統"] -->|"HTTPS :443<br/>/api/{system}/..."| N["Nginx"]
     N --> F["BFF<br/>登入、權限、限流、路由表"]
-    F -->|"HTTP 內網<br/>X-Internal-Token<br/>X-Request-Id"| U["下游後端<br/>port 51200–51300"]
+    F -->|"HTTP 內網<br/>X-Internal-Token<br/>X-Request-Id"| U["下游後端<br/>port 51200–51500"]
     F -.->|"發佈的路由表"| DB[("giganexus_gw<br/>gw.api_route")]
 ```
 
@@ -42,11 +42,11 @@ flowchart LR
 
 ---
 
-## 3. Port 規範(51200–51300)
+## 3. Port 規範(51200–51500)
 
 ### 3.1 規則
 
-- 所有下游後端服務供 Gateway 呼叫的 port **一律使用 51200–51300**(含端點 Agent 通道)。
+- 所有下游後端服務供 Gateway 呼叫的 port **一律使用 51200–51500**(含端點 Agent 通道;2026-12-15 由 51200–51300 放寬)。
 - **一個服務一個 port**;同一服務的多個實例若在不同主機,使用相同 port。
 - **測試區與正式區使用相同 port**,只有主機不同。
 - 防火牆**只允許 Gateway 主機(BFF、Nginx)連入**,不對使用者網段開放(PRD §4.2「入口收斂」)。
@@ -68,7 +68,8 @@ flowchart LR
 | 51260–51269 | ERP 適配層 |
 | 51270–51279 | 入口網 / 共用服務(公告、檔案等) |
 | 51280–51289 | BI / 報表 |
-| 51290–51300 | 新系統申請(51291–51296 已分配,見 §3.3) |
+| 51290–51296 | 新系統申請(51291–51296 已分配,見 §3.3) |
+| 51297–51500 | 未分配(新系統申請、既有系統延伸區段) |
 
 > 下文範例中的 `go-mes` 是通用寫法示意,實際 MES 服務代碼為 `mes-api`(§3.3)。
 
@@ -314,7 +315,7 @@ paths:
 
 | 對象 | 資料表 | 說明 |
 | --- | --- | --- |
-| 上游服務 | `gw.upstream`、`gw.upstream_target` | 服務代碼、位址(主機 + 51200–51300 的 port)、逾時、重試、斷路器、健康檢查路徑 |
+| 上游服務 | `gw.upstream`、`gw.upstream_target` | 服務代碼、位址(主機 + 51200–51500 的 port)、逾時、重試、斷路器、健康檢查路徑 |
 | API 路由 | `gw.api_route`、`gw.aggregate_step` | 對外路徑 → 上游路徑、權限、限流、快取、稽核等級 |
 | 權限與角色 | `gw.permission`、`gw.role_permission`、`gw.role_ad_group`、`gw.role_company` | 權限代碼,以及哪些角色、AD 群組、公司擁有該權限 |
 | 限流政策 | `gw.rate_limit_policy` | 共用的限流設定 |
@@ -374,7 +375,7 @@ stateDiagram-v2
 
 **開發專案**:寫在 `package.json` 的 `"gateway": { "project": "<repo 資料夾名稱>" }`(不是環境變數,不隨部署區改變),複製樣本後由工程師命名一次(樣本 `AGENT.md` §0)。SDK 0.2 起 `loadGatewayEnv` 讀取(缺少或格式錯誤時啟動失敗),`autoRegister` 送出前自動寫入 `x-gateway.project`;OpenAPI 已手寫且不一致時拒絕註冊。
 
-其他環境變數:`SERVICE_CODE`(服務代碼)、`GW_BASE_URL`(Gateway 位址)、`SERVICE_ADVERTISE_URL`(Gateway 連到本服務的位址,test / prod 必填,port 51200–51300)、`GW_JWKS_URL`(選用,預設 `{GW_BASE_URL}/.well-known/jwks.json`)。
+其他環境變數:`SERVICE_CODE`(服務代碼)、`GW_BASE_URL`(Gateway 位址)、`SERVICE_ADVERTISE_URL`(Gateway 連到本服務的位址,test / prod 必填,port 51200–51500)、`GW_JWKS_URL`(選用,預設 `{GW_BASE_URL}/.well-known/jwks.json`)。
 
 **規則**
 
@@ -497,7 +498,7 @@ flowchart LR
 
 ## 10. 上線檢查清單
 
-- [ ] Port 位於 51200–51300,且已登記於 §3.3
+- [ ] Port 位於 51200–51500,且已登記於 §3.3
 - [ ] 防火牆只允許 Gateway 主機連入
 - [ ] 驗證 `X-Internal-Token`(ES256、`iss`、`aud` = 自己的服務代碼、`exp`),不信任其他身分標頭
 - [ ] 資料層級權限依 `dept` / `cos` / `roles` 過濾

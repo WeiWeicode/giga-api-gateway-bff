@@ -2,6 +2,8 @@
  * 統一錯誤格式 { code, message, requestId, details? }(PRD §8.1.1)。
  * code 對外固定不變;新增代碼需先更新 PRD 錯誤代碼總表。
  */
+import { UPSTREAM_PORT_RANGE } from './cli/openapi.js';
+
 export const ERROR_MESSAGES = {
   VALIDATION_FAILED: '參數驗證失敗',
   UNAUTHENTICATED: '請先登入',
@@ -32,7 +34,7 @@ export const ERROR_MESSAGES = {
   TOKEN_USED: '連結已使用過,請重新申請',
   VERSION_CONFLICT: '資料已被他人修改,請重新載入',
   ROUTE_PATH_CONFLICT: '對外路徑與既有路由衝突',
-  UPSTREAM_PORT_OUT_OF_RANGE: '上游位址的 port 不在 51200–51300',
+  UPSTREAM_PORT_OUT_OF_RANGE: `上游位址的 port 不在 ${UPSTREAM_PORT_RANGE}`,
   IMPORT_HAS_ERRORS: '匯入批次含錯誤項目,未寫入任何路由',
   CHANNEL_NOT_SUPPORTED: '不支援的通知通道',
   WEBHOOK_SOURCE_NOT_FOUND: '沒有此來源的 Webhook 設定',

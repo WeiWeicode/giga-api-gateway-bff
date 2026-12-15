@@ -30,7 +30,7 @@ flowchart LR
         ADM["Admin API<br/>(供 IT 管理介面)"]
     end
 
-    subgraph SVC ["後端服務(port 51200–51300)"]
+    subgraph SVC ["後端服務(port 51200–51500)"]
         MES["Go MES"]
         CORE["Node 核心服務<br/>HRM / FMS"]
         EP["Endpoint Server<br/>(RustIt/ItAgentBack,Node.js)"]

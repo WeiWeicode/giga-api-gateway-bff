@@ -9,7 +9,7 @@
 | 項目 | 內容 |
 | --- | --- |
 | 產品名稱 | GigaNexus Gateway(Nginx Gateway + Node.js BFF) |
-| 文件版本 | **v0.13**(2026-10-13) |
+| 文件版本 | **v0.14**(2026-12-15) |
 | 建立日期 | 2026-09-24 |
 | 技術棧 | Nginx(TLS / HTTP2 / WebSocket / mTLS)＋ Node.js 22 LTS + Fastify 5 + TypeScript ／ SQL Server 2012(Drizzle ORM)+ Redis 7(詳見 [TECH-STACK.md](TECH-STACK.md)) |
 | 相關文件 | [ARCHITECTURE.md](ARCHITECTURE.md)(整體架構)、[DATABASE.md](DATABASE.md)(資料庫設計)、[TECH-STACK.md](TECH-STACK.md)(技術棧與部署)、[IMPL-PLAN.md](IMPL-PLAN.md)(實作計畫)、[FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)(前端接入規範)、[BACKEND-GUIDE.md](BACKEND-GUIDE.md)(下游後端接入規範)、[DEPLOYMENT.md](DEPLOYMENT.md)(部署與 CI/CD)、[Gherkin/](Gherkin/README.md)(驗收行為規格)、[REFERENCES.md](archive/REFERENCES.md)(既有專案參考) |
@@ -34,6 +34,7 @@
 | v0.10 | 2026-10-01 | **暫停 Nginx 限流與登入失敗暫停**(需求方決定,測試區登入頻繁 429):Nginx 取消全站 `gw_ip` 與登入 / 註冊 / 密碼 `gw_auth` 限流(§7.3);BFF 取消 `LOGIN_THROTTLED`(同帳號 15 分鐘 5 次、同 IP 50 次),輸錯密碼不再暫停(§8.1.1、§8.2.1、§8.2.5)。本機帳號 10 次失敗鎖定、BFF 路由層限流、註冊與忘記密碼限流不變;Agent `:9443` 的 `limit_conn` 不變 |
 | v0.13 | 2026-10-13 | 附件服務舊格式相容層 `/api/file/compat/*`(giga-file-service API §4):Nginx 以來源 IP 白名單(`allowlists/<GW_ENV>/file-compat-clients.conf`)直接轉給 file-api,不經 BFF;**僅此 location 以 IP 限流 10 r/s、burst 20**(§7.3 的例外,使用者決定;其他路由維持 Nginx 不限流) |
 | v0.12 | 2026-10-05 | ① **部門權限與個人權限**(需求方決定):選單 / Tab / 按鈕權限可直接授予部門(含下層、依職級門檻)與個人(預設永久,可設到期日),不必建角色或規則;有效權限 = 角色權限 ∪ 部門權限 ∪ 個人權限(§8.3.4、§8.7,DATABASE `gw.dept_permission`、`gw.user_permission`);GigaItApp「權限設定」(原「角色與按鈕權限」,唯一的權限編輯入口)新增「部門權限」「個人權限」Tab,「權限查詢」(原「BFF 權限」)改為唯讀並列出部門 / 個人來源;② **職級門檻**:全員 / 課級以上(職級 ≤ 7)/ 理級以上(≤ 6)/ 處級以上(≤ 4),數字越小職位越高(Q29 決定);③ **分階段開放公司** `LOGIN_COMPANIES`(先開放碩禾、禾迅;新增錯誤代碼 `COMPANY_NOT_OPEN`);④ 選單層數不限(`parent_code` 串接),目錄層不設權限;⑤ 選單目錄 `kind = group`、圖示 `icon`、**畫面節點綁定 API**(`gw.permission_include`,按鈕綁寫入),§8.3.2 重寫為完整的畫面權限模型與設定流程(GigaItApp 為範本);`/api/auth/me` 的 `menus` 回傳畫面權限名稱;web-kit 多層選單;`LOGIN_COMPANIES` 分階段開放 |
+| v0.14 | 2026-12-15 | **下游後端 port 範圍由 51200–51300 放寬為 51200–51500**(需求方決定):BFF 上游設定、OpenAPI 匯入、自動註冊與 Node SDK 的檢查一併放寬,`UPSTREAM_PORT_OUT_OF_RANGE` 訊息同步(§8.1.1、§12;[BACKEND-GUIDE.md](BACKEND-GUIDE.md) §3,51297–51500 未分配)。v0.4 紀錄維持原文 |
 
 ---
 
@@ -316,7 +317,7 @@ sequenceDiagram
 | `WEBHOOK_TIMESTAMP_INVALID` | 401 | Webhook | 時間戳超出 ±5 分鐘(視為重放) |
 | `VERSION_CONFLICT` | 409 | 管理 API / 後端 | 資料已被他人修改(`row_ver` 樂觀鎖) |
 | `ROUTE_PATH_CONFLICT` | 409 | 管理 API | 對外路徑與既有路由衝突 |
-| `UPSTREAM_PORT_OUT_OF_RANGE` | 400 | 管理 API | 上游位址的 port 不在 51200–51300 |
+| `UPSTREAM_PORT_OUT_OF_RANGE` | 400 | 管理 API | 上游位址的 port 不在 51200–51500 |
 | `IMPORT_HAS_ERRORS` | 400 | 管理 API | 匯入批次或後端自動註冊含錯誤項目(例如缺少 `x-permission`、路徑衝突、註冊其他服務的路由),不可提交;`details` 列出項目 |
 
 **下游後端自訂代碼**
@@ -819,7 +820,7 @@ SQL Server `gw` schema 與 Redis 鍵設計詳見 **[DATABASE.md](DATABASE.md)**:
 | 稽核 | 登入、權限、API 設定變更、敏感 API 呼叫皆可追溯(誰、何時、從哪、改了什麼) |
 | 可觀測性 | 全鏈 `X-Request-Id`;Prometheus 指標(QPS、延遲、錯誤率、上游健康、斷路器、佇列長度、登入失敗率);結構化 JSON 日誌 |
 | 可維護性 | 路由/權限資料庫化;DB 以 migration 版本化;BFF 自動產生 OpenAPI 文件(`/docs` 僅內網) |
-| 相容性 | 下游服務只需:信任 JWKS、讀 `X-Internal-Token`;提供 `/healthz`;提供含 `x-permission` 的 OpenAPI 規格供匯入;**port 使用 51200–51300**(規範見 [BACKEND-GUIDE.md](BACKEND-GUIDE.md)) |
+| 相容性 | 下游服務只需:信任 JWKS、讀 `X-Internal-Token`;提供 `/healthz`;提供含 `x-permission` 的 OpenAPI 規格供匯入;**port 使用 51200–51500**(規範見 [BACKEND-GUIDE.md](BACKEND-GUIDE.md)) |
 
 ---
 
@@ -932,4 +933,4 @@ SQL Server `gw` schema 與 Redis 鍵設計詳見 **[DATABASE.md](DATABASE.md)**:
 
 ---
 
-*本文件 v0.12(2026-10-05);待決事項 Q6(待 W3-5 壓測結果)、Q25。實作計畫見 [IMPL-PLAN.md](IMPL-PLAN.md),時程見 NexusPlan 甘特圖。*
+*本文件 v0.14(2026-12-15);待決事項 Q6(待 W3-5 壓測結果)、Q25。實作計畫見 [IMPL-PLAN.md](IMPL-PLAN.md),時程見 NexusPlan 甘特圖。*

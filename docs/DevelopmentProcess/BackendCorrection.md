@@ -2,6 +2,11 @@
 
 > 新紀錄加在最上方;範圍 `bff/`、`nginx/`、`db/`、`deploy/`;格式見 `AGENT.md` §9。
 
+## 2026-12-15 下游後端 port 範圍放寬為 51200–51500
+- 內容:需求方 2026-12-15 決定「Gateway Port 可以改成 51200~51500 範圍都適用」。BFF 上游設定、OpenAPI 匯入、自動註冊的檢查與 `UPSTREAM_PORT_OUT_OF_RANGE` 訊息改用 `bff/src/cli/openapi.ts` 的 `UPSTREAM_PORT_MIN` / `MAX` / `RANGE` 常數,不再各處寫死;Node SDK `isGatewayPort` 改用 `GATEWAY_PORT_MIN` / `MAX` / `RANGE`(並匯出),範例後端的 PORT 檢查訊息引用之。規格文件(BACKEND-GUIDE §3、PRD §8.1.1 / §12 / 修訂紀錄 v0.14、ARCHITECTURE、DATABASE、DEPLOYMENT、IMPL-PLAN P-16、AGENT.md)同步;BACKEND-GUIDE §3.2 新增 51297–51500 未分配。Nginx / compose / CI 與主機防火牆未改。
+- 檔案:`bff/src/cli/openapi.ts`、`bff/src/errors.ts`、`bff/src/modules/admin/{onboarding,route-import,routing}.ts`、`bff/src/cli/index.ts`、`sdk/node/src/{env,index}.ts`、`sdk/node/test/env.test.ts`(新增)、`samples/node-backend/{src/config.ts,.env.example,AGENT.md}`、測試 `bff/test/unit/{auth-router,routing-rules}.test.ts`、`bff/test/e2e/07-routing-admin.test.ts`、`samples/node-backend/test/app.test.ts`;文件見上
+- 驗證:Claude 子代理 `test-runner` 執行:`bff/` 下 `npm run lint`、`typecheck`、`format:check` 通過,`npm test` 230 / 230;`sdk/node` `typecheck` 通過、`npm test` 13 / 13(含新增 `env.test.ts` 邊界 51200 / 51500 通過、51199 / 51501 拒絕);`samples/node-backend` `typecheck` 通過、`npm test` 13 / 13。`npm run test:e2e` 需連測試區(`ssh host2`)、`test:int` 會清空重建共用 `giganexus_gw_test`,本次未執行,待 MR 合併部署測試區後執行。`code-reviewer` 審查無必須修正項;`errors.ts` 引用 `cli/openapi.ts` 的常數(無循環相依,但分層方向是核心依賴 cli;沿用既有 `checkUpstreamPort` 所在位置,未另搬檔)
+
 ## 2026-12-07 選單管理綁定 API:超級管理員可綁定自己沒有的權限(配合 NetOps 管理報告)
 - 內容:NetOps 節點 `netops.report-page.manage` 要綁 `netops.report.write`,但這個權限只能經由該節點取得、目前沒有人擁有;`apply` 只在節點沒有任何綁定時登記(節點已綁 `netops.ai.use`),GigaItApp 儲存又被防提權檢查擋下(「不可隨附或移除您沒有的權限」),形成死結。需求方決定(2026-12-07)「放寬超級管理員」:`PUT /api/admin/permissions/:code/includes` 在操作人缺少權限時,再以 `resolveRoles` 即時計算有效角色,含 `gw-super-admin` 才放行,稽核 after 加 `bypassEscalation: true`、`bypassed` 清單與 `superAdminSources`(超管身分的取得來源);API Key 操作人(`userId` 為 null)與停用帳號不放寬。`apply` / route-import 的 `ensureIncludes`、角色 / 部門 / 個人授權的防提權檢查都不改。PRD §8.3.4、FRONTEND-GUIDE §7.5.4 補說明。
 - 檔案:`bff/src/modules/admin/roles.ts`、`bff/test/integration/permission-include-bypass.test.ts`、`docs/PRD.md` §8.3.4、`docs/FRONTEND-GUIDE.md` §7.5.4、`docs/reviews/2026-12-07-superadmin-include.md`

@@ -231,7 +231,7 @@ const routing: FastifyPluginAsync<{ config: AppConfig }> = async (app, { config 
     return errors;
   }
 
-  /** port 不在 51200–51300 時以專用代碼回應(PRD §8.1.1) */
+  /** port 不在 UPSTREAM_PORT_RANGE(cli/openapi.ts)時以專用代碼回應(PRD §8.1.1) */
   function checkTargetPorts(targets: TargetInput[] | undefined) {
     const bad = (targets ?? []).filter((t) => checkTargetUrl(t.baseUrl) === 'port').map((t) => t.baseUrl);
     if (bad.length)

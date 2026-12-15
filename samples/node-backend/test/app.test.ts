@@ -119,7 +119,12 @@ describe('部署區設定', () => {
     assert.throws(() => loadConfig({ ...base, GW_ENV: 'test' }), /GW_API_KEY_FILE、SERVICE_ADVERTISE_URL/);
     const c = loadConfig({ ...base, GW_ENV: 'test', GW_API_KEY: 'k', SERVICE_ADVERTISE_URL: 'http://sample-host:51201' }, named);
     assert.equal(c.gateway.autoRegister, true);
-    assert.throws(() => loadConfig({ ...base, GW_ENV: 'test', GW_API_KEY: 'k', SERVICE_ADVERTISE_URL: 'http://sample-host:8080' }), /51200–51300/);
+    assert.throws(() => loadConfig({ ...base, GW_ENV: 'test', GW_API_KEY: 'k', SERVICE_ADVERTISE_URL: 'http://sample-host:8080' }), /51200–51500/);
+    assert.equal(loadConfig({ ...base, GW_ENV: 'test', GW_API_KEY: 'k', SERVICE_ADVERTISE_URL: 'http://sample-host:51500' }, named).gateway.autoRegister, true);
+    assert.throws(() => loadConfig({ ...base, GW_ENV: 'test', GW_API_KEY: 'k', SERVICE_ADVERTISE_URL: 'http://sample-host:51501' }), /51200–51500/);
+    assert.throws(() => loadConfig({ ...base, GW_ENV: 'test', GW_API_KEY: 'k', SERVICE_ADVERTISE_URL: 'http://sample-host:51199' }), /51200–51500/);
+    assert.equal(loadConfig({ ...base, GW_ENV: 'dev', PORT: '51500' }).port, 51500);
+    assert.throws(() => loadConfig({ ...base, GW_ENV: 'dev', PORT: '51501' }), /PORT 必須在 51200–51500/);
   });
 
   it('正式區不接受明文 GW_API_KEY', () => {

@@ -190,8 +190,12 @@ describe('路由', () => {
 describe('OpenAPI 匯入(BACKEND-GUIDE.md §6)', () => {
   it('預設去掉版本段對應到對外路徑', () => expect(toPublicPath('mes', '/v1/work-orders/{id}')).toBe('/api/mes/work-orders/:id'));
 
-  it('上游 port 必須在 51200–51300', () => {
+  it('上游 port 必須在 51200–51500', () => {
     expect(checkUpstreamPort('http://mes:51210')).toBe(true);
+    expect(checkUpstreamPort('http://mes:51200')).toBe(true);
+    expect(checkUpstreamPort('http://mes:51500')).toBe(true);
+    expect(checkUpstreamPort('http://mes:51199')).toBe(false);
+    expect(checkUpstreamPort('http://mes:51501')).toBe(false);
     expect(checkUpstreamPort('http://mes:8080')).toBe(false);
     expect(checkUpstreamPort('http://mes')).toBe(false);
   });

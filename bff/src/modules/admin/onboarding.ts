@@ -9,7 +9,7 @@
  */
 import { and, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
-import { checkUpstreamPort, parseOpenApi, toPublicPath, type ParsedRoute } from '../../cli/openapi.js';
+import { checkUpstreamPort, UPSTREAM_PORT_RANGE, parseOpenApi, toPublicPath, type ParsedRoute } from '../../cli/openapi.js';
 import {
   apiRoute,
   company,
@@ -147,7 +147,7 @@ const onboarding: FastifyPluginAsync = async (app) => {
           return false; // 不是合法的 URL
         }
       })();
-      if (!targetOk) spec.errors.push({ operation: '(target)', message: `UPSTREAM_PORT_OUT_OF_RANGE:${req.body.target} 的 port 不在 51200–51300` });
+      if (!targetOk) spec.errors.push({ operation: '(target)', message: `UPSTREAM_PORT_OUT_OF_RANGE:${req.body.target} 的 port 不在 ${UPSTREAM_PORT_RANGE}` });
 
       const policies = new Set((await app.db.select({ code: rateLimitPolicy.code }).from(rateLimitPolicy)).map((p) => p.code));
       for (const r of spec.routes)

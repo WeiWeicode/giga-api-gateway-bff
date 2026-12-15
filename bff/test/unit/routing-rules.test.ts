@@ -35,8 +35,11 @@ describe('checkSystemCode / checkPublicPath', () => {
 });
 
 describe('checkTargetUrl', () => {
-  it('port 51200–51300,不含路徑', () => {
+  it('port 51200–51500,不含路徑', () => {
     expect(checkTargetUrl('http://mes-host:51210')).toBe('ok');
+    expect(checkTargetUrl('http://mes-host:51500')).toBe('ok');
+    expect(checkTargetUrl('http://mes-host:51199')).toBe('port');
+    expect(checkTargetUrl('http://mes-host:51501')).toBe('port');
     expect(checkTargetUrl('http://mes-host:8080')).toBe('port');
     expect(checkTargetUrl('http://mes-host:51210/v1')).toBe('invalid');
     expect(checkTargetUrl('ftp://mes-host:51210')).toBe('invalid');

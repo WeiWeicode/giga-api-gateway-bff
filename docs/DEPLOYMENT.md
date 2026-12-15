@@ -17,7 +17,7 @@
 
 - 測試區與正式區**各自一套** Gateway 容器、Redis 與 `giganexus_gw` 資料庫(PRD Q3)。
 - `:443` 以 **DNS 名稱**對外(PRD Q1,測試區 `giganexus-test.gigasolar.com.tw`、正式區 `giganexus.gigasolar.com.tw`),`:80` 轉址;`:9443`(Agent)以**主機 IP** 存取。
-- 下游後端可部署在同一台主機或其他主機;供 Gateway 呼叫的 port 一律在 **51200–51300**(BACKEND-GUIDE §3)。
+- 下游後端可部署在同一台主機或其他主機;供 Gateway 呼叫的 port 一律在 **51200–51500**(BACKEND-GUIDE §3)。
 
 ---
 
@@ -200,7 +200,7 @@ GigaItApp 指派角色時有防提權檢查(`bff/src/modules/admin/users.ts`):**
 | **資源** | 以 `.wslconfig` 設定 WSL2 可用的記憶體與 CPU,避免與主機上其他服務互相搶用 |
 | **資料保存** | Redis 資料、SPA 靜態檔(`gw_www`)、CRL 使用 named volume;不使用 Windows 目錄掛載 |
 | **Port 衝突** | 主機上已有其他容器(例如 `notesapp`)。部署前確認 `80`、`443`、`9443` 未被佔用 |
-| **防火牆** | Windows 防火牆開放 `80`、`443`(使用者網段)、`9443`(端點網段);`51200–51300` 只開放給 Gateway 主機 |
+| **防火牆** | Windows 防火牆開放 `80`、`443`(使用者網段)、`9443`(端點網段);`51200–51500` 只開放給 Gateway 主機 |
 | **來源 IP** | 主機 2 已以 Traefik L4 轉送 + PROXY protocol 解決(§6.1);主機 3 改 Docker Engine 時採相同方案(`deploy/windows-l4/install.ps1`) |
 
 ### 6.1 來源 IP 保留
