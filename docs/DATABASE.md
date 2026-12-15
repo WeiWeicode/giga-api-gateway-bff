@@ -94,7 +94,7 @@ erDiagram
 | --- | --- | --- |
 | `target_id` | INT PK | |
 | `upstream_id` | INT FK | |
-| `base_url` | VARCHAR(300) | 例如 `http://<mes-host>:51210`;port 必須在 **51200–51300**(管理 API 寫入時檢查,見 [BACKEND-GUIDE.md](BACKEND-GUIDE.md) §3) |
+| `base_url` | VARCHAR(300) | 例如 `http://<mes-host>:51210`;port 必須在 **51200–51500**(管理 API 寫入時檢查,見 [BACKEND-GUIDE.md](BACKEND-GUIDE.md) §3) |
 | `weight` | SMALLINT | 權重,預設 1 |
 | `environment` | VARCHAR(10) | `test` / `prod`;兩區各自一套資料庫、設定不互通(PRD Q3),此欄供辨識與防誤植(路由快照只取本區的位址) |
 | `is_enabled` | BIT | |

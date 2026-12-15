@@ -10,7 +10,7 @@
  */
 export { GatewayClient, GatewayError } from './client.js';
 export type { CatalogResult, CatalogRoute, LookupQuery, RegistrationResult } from './client.js';
-export { GatewayEnvError, isGatewayPort, loadGatewayEnv, readProject } from './env.js';
+export { GATEWAY_PORT_MAX, GATEWAY_PORT_MIN, GATEWAY_PORT_RANGE, GatewayEnvError, isGatewayPort, loadGatewayEnv, readProject } from './env.js';
 export type { GatewayEnv, GwEnv } from './env.js';
 export { autoRegister, withProject } from './register.js';
 export type { AutoRegisterOptions } from './register.js';

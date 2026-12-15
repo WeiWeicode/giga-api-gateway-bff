@@ -6,7 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { and, eq, inArray, ne } from 'drizzle-orm';
-import { checkUpstreamPort, includeAllowed, parseOpenApi, type ParsedSpec, type PermissionDecl } from '../../cli/openapi.js';
+import { checkUpstreamPort, UPSTREAM_PORT_RANGE, includeAllowed, parseOpenApi, type ParsedSpec, type PermissionDecl } from '../../cli/openapi.js';
 import type { GwDatabase } from '../../db/client.js';
 import {
   apiImportBatch,
@@ -163,7 +163,7 @@ export async function upsertUpstream(
  */
 export async function setTargets(tx: Tx, upstreamId: number, env: string, urls: string[], actor: string, mode: 'replace' | 'add' = 'replace'): Promise<number> {
   for (const url of urls)
-    if (!checkUpstreamPort(url)) throw new ImportError('UPSTREAM_PORT_OUT_OF_RANGE', `UPSTREAM_PORT_OUT_OF_RANGE:${url} 的 port 不在 51200–51300`);
+    if (!checkUpstreamPort(url)) throw new ImportError('UPSTREAM_PORT_OUT_OF_RANGE', `UPSTREAM_PORT_OUT_OF_RANGE:${url} 的 port 不在 ${UPSTREAM_PORT_RANGE}`);
   const where = and(eq(upstreamTarget.upstreamId, upstreamId), eq(upstreamTarget.environment, env));
   let todo = urls;
   if (mode === 'replace') await tx.delete(upstreamTarget).where(where);

@@ -33,7 +33,7 @@ afterAll(async () => {
 });
 
 describe('上游', () => {
-  it('未登入 401;port 不在 51200–51300 回 UPSTREAM_PORT_OUT_OF_RANGE', async () => {
+  it('未登入 401;port 不在 51200–51500 回 UPSTREAM_PORT_OUT_OF_RANGE', async () => {
     expect((await new Session().get('/api/admin/upstreams')).status).toBe(401);
     const bad = await admin('POST', '/api/admin/upstreams', {
       code: 'e2e-up',

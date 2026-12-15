@@ -164,9 +164,14 @@ export function parseOpenApi(doc: Record<string, unknown>): ParsedSpec {
   return { upstreamCode: xg.upstream ?? '', systemCode: system, project, permissions, routes, errors };
 }
 
-/** 上游位址的 port 必須在 51200–51300(BACKEND-GUIDE.md §3) */
+/** 下游後端 port 範圍(BACKEND-GUIDE.md §3);檢查與錯誤訊息一律引用這裡 */
+export const UPSTREAM_PORT_MIN = 51200;
+export const UPSTREAM_PORT_MAX = 51500;
+export const UPSTREAM_PORT_RANGE = `${UPSTREAM_PORT_MIN}–${UPSTREAM_PORT_MAX}`;
+
+/** 上游位址的 port 必須在 UPSTREAM_PORT_RANGE(BACKEND-GUIDE.md §3) */
 export function checkUpstreamPort(baseUrl: string): boolean {
   const u = new URL(baseUrl);
   const port = Number(u.port || (u.protocol === 'https:' ? 443 : 80));
-  return port >= 51200 && port <= 51300;
+  return port >= UPSTREAM_PORT_MIN && port <= UPSTREAM_PORT_MAX;
 }

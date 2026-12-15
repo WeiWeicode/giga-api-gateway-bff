@@ -6,7 +6,7 @@
  *   GW_BASE_URL            Gateway 位址,例 https://<gateway-host>;自動註冊與路由查詢經此呼叫
  *   GW_JWKS_URL            選用,預設 {GW_BASE_URL}/.well-known/jwks.json(Nginx 只允許內網服務網段)
  *   GW_API_KEY_FILE        API Key 檔案(Docker secret);dev 可改用 GW_API_KEY。正式區只接受 _FILE
- *   SERVICE_ADVERTISE_URL  Gateway 連到本服務的位址,例 http://mes-host:51210;test、prod 必填,port 需在 51200–51300
+ *   SERVICE_ADVERTISE_URL  Gateway 連到本服務的位址,例 http://mes-host:51210;test、prod 必填,port 需在 51200–51500
  *
  * 開發專案(不是環境變數,不隨部署區改變):package.json 的 "gateway": { "project": "<repo 資料夾名稱>" }(Gateway AGENT.md §10.2)。
  * 複製樣本後由工程師命名一次;缺少時啟動失敗,自動註冊時由 SDK 寫入 OpenAPI 的 x-gateway.project。
@@ -56,9 +56,14 @@ export function readProject(cwd: string = process.cwd()): string {
   return project;
 }
 
-/** port 必須在 51200–51300(BACKEND-GUIDE.md §3) */
+/** 下游後端 port 範圍(BACKEND-GUIDE.md §3;與 BFF 的 UPSTREAM_PORT_MIN / MAX 一致) */
+export const GATEWAY_PORT_MIN = 51200;
+export const GATEWAY_PORT_MAX = 51500;
+export const GATEWAY_PORT_RANGE = `${GATEWAY_PORT_MIN}–${GATEWAY_PORT_MAX}`;
+
+/** port 必須在 GATEWAY_PORT_RANGE(BACKEND-GUIDE.md §3) */
 export function isGatewayPort(port: number): boolean {
-  return Number.isInteger(port) && port >= 51200 && port <= 51300;
+  return Number.isInteger(port) && port >= GATEWAY_PORT_MIN && port <= GATEWAY_PORT_MAX;
 }
 
 function url(name: string, v: string | undefined): string | null {
@@ -97,7 +102,7 @@ export function loadGatewayEnv(env: NodeJS.ProcessEnv = process.env, cwd: string
     const missing = [!gatewayUrl && 'GW_BASE_URL', !apiKey && 'GW_API_KEY_FILE', !advertiseUrl && 'SERVICE_ADVERTISE_URL'].filter(Boolean);
     if (missing.length) throw new GatewayEnvError(`GW_ENV=${gwEnv} 需要設定:${missing.join('、')}`);
     const port = Number(new URL(advertiseUrl!).port);
-    if (!isGatewayPort(port)) throw new GatewayEnvError(`SERVICE_ADVERTISE_URL 的 port 必須在 51200–51300:${advertiseUrl}`);
+    if (!isGatewayPort(port)) throw new GatewayEnvError(`SERVICE_ADVERTISE_URL 的 port 必須在 ${GATEWAY_PORT_RANGE}:${advertiseUrl}`);
   }
   if (!jwksUrl) throw new GatewayEnvError('需要設定 GW_BASE_URL 或 GW_JWKS_URL(驗證 X-Internal-Token 用)');
 
