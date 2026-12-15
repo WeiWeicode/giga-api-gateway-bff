@@ -100,7 +100,7 @@
 | 前端 | Vue 3 Composition API（`<script setup lang="ts">`）+ Vite + vue-router（History 模式）；HTTP 一律走 `@giganexus/web-kit` |
 | Nginx | 有 `add_header` 的 location 必須 `include snippets/security-headers.conf`；依部署區不同的值放 `templates/` 或 `allowlists/<區域>/` |
 | 機密 | 不入版控、不寫進映像檔；以 `<NAME>_FILE` 指向 Docker secret |
-| 下游後端 port | 51200–51500（`docs/BACKEND-GUIDE.md` §3） |
+| 下游後端 port | 51200–51500,優先 51200–51300（`docs/BACKEND-GUIDE.md` §3） |
 | 格式 | Prettier（單引號、`printWidth` 160、尾逗號）+ ESLint；送出前執行 `npm run lint`、`npm run format:check` |
 | 註解語言 | 繁體中文為主，註明對應規格章節（例：`(PRD §8.2.5)`）；同一檔案內統一 |
 | 目錄與分層 | 依 §10.7.2 的 TypeScript / Vue / Nginx 列；各目錄職責見 `docs/PROJECT-MAP.md`，**新功能完成後更新地圖** |

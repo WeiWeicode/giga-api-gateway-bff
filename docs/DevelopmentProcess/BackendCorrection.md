@@ -2,6 +2,11 @@
 
 > 新紀錄加在最上方;範圍 `bff/`、`nginx/`、`db/`、`deploy/`;格式見 `AGENT.md` §9。
 
+## 2026-12-15 下游後端 port 優先分配 51200–51300,用完才用 51301–51500
+- 內容:需求方 2026-12-15 決定「優先使用 51200~51300,port 不足時,下次改版範圍為 51200~51500」;經確認程式維持接受 51200–51500(前一筆紀錄),只改文件。BACKEND-GUIDE §3.1 寫明優先分配 51200–51300,並列出第一次分配 51301 以上時要一併處理的三件事(SDK 升 0.3.1 並重新打包到各 repo `vendor/`、改 6 個 repo 後端 `config.ts` 寫死的範圍與測試、網管放寬後端主機防火牆);§3.2 未分配列拆為 51297–51300(優先分配)與 51301–51500(保留);§10 檢查清單、DEPLOYMENT 防火牆列、AGENT.md、samples/node-backend/AGENT.md、IMPL-PLAN P-16 補「優先 51200–51300」。PRD 錯誤代碼表不改(程式行為沒變)。
+- 檔案:`docs/BACKEND-GUIDE.md`、`docs/DEPLOYMENT.md`、`docs/IMPL-PLAN.md`、`AGENT.md`、`samples/node-backend/AGENT.md`
+- 驗證:只改文件;`git diff` 確認無程式變更
+
 ## 2026-12-15 下游後端 port 範圍放寬為 51200–51500
 - 內容:需求方 2026-12-15 決定「Gateway Port 可以改成 51200~51500 範圍都適用」。BFF 上游設定、OpenAPI 匯入、自動註冊的檢查與 `UPSTREAM_PORT_OUT_OF_RANGE` 訊息改用 `bff/src/cli/openapi.ts` 的 `UPSTREAM_PORT_MIN` / `MAX` / `RANGE` 常數,不再各處寫死;Node SDK `isGatewayPort` 改用 `GATEWAY_PORT_MIN` / `MAX` / `RANGE`(並匯出),範例後端的 PORT 檢查訊息引用之。規格文件(BACKEND-GUIDE §3、PRD §8.1.1 / §12 / 修訂紀錄 v0.14、ARCHITECTURE、DATABASE、DEPLOYMENT、IMPL-PLAN P-16、AGENT.md)同步;BACKEND-GUIDE §3.2 新增 51297–51500 未分配。Nginx / compose / CI 與主機防火牆未改。
 - 檔案:`bff/src/cli/openapi.ts`、`bff/src/errors.ts`、`bff/src/modules/admin/{onboarding,route-import,routing}.ts`、`bff/src/cli/index.ts`、`sdk/node/src/{env,index}.ts`、`sdk/node/test/env.test.ts`(新增)、`samples/node-backend/{src/config.ts,.env.example,AGENT.md}`、測試 `bff/test/unit/{auth-router,routing-rules}.test.ts`、`bff/test/e2e/07-routing-admin.test.ts`、`samples/node-backend/test/app.test.ts`;文件見上
