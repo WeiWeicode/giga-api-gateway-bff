@@ -156,7 +156,7 @@
 | --- | --- |
 | 語言 / 框架 | TypeScript(ESM、`strict`)+ Fastify 5;路由以 plugin 組織,放在 `src/routes/<資源>.ts` |
 | 路徑 | 後端 `/v1/{resource}`(名詞複數、kebab-case),對外自動成為 `/api/{system}/{resource}` |
-| Port | 51200–51500,開發前向 Gateway 負責人申請並登記(BACKEND-GUIDE.md §3.3) |
+| Port | 51200–51500(優先 51200–51300),開發前向 Gateway 負責人申請並登記(BACKEND-GUIDE.md §3.3) |
 | Gateway 共用功能 | 一律用 `@giganexus/backend-sdk`(設定、Token 驗證、自動註冊、路由查詢、錯誤格式),不要自己重寫 |
 | 機密 | 不入版控、不寫進映像檔;以 `<NAME>_FILE` 指向 Docker secret |
 | 註解語言 | 繁體中文,註明對應規格章節(例 `(BACKEND-GUIDE.md §5.3)`) |
